@@ -4,7 +4,16 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DownloadCloud, Clock, AlertCircle, CheckCircle2, PlusCircle, CreditCard } from "lucide-react";
+import { 
+  DownloadCloud, 
+  Clock, 
+  AlertCircle, 
+  CheckCircle2, 
+  PlusCircle, 
+  CreditCard,
+  TrendingUp, 
+  Zap
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,13 +70,13 @@ const Dashboard = () => {
   
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">Dashboard</h1>
           <div className="flex gap-3">
             <Button 
               onClick={() => navigate("/put-order")}
-              className="flex items-center gap-2 glowing-button"
+              className="flex items-center gap-2 bg-gradient-to-r from-skrapper-accent to-blue-600 hover:from-blue-600 hover:to-skrapper-accent text-white shadow-lg hover:shadow-xl transition-all duration-300"
             >
               <PlusCircle size={18} />
               <span>Put Order</span>
@@ -75,7 +84,7 @@ const Dashboard = () => {
             <Button 
               variant="outline"
               onClick={() => navigate("/buy-credits")}
-              className="flex items-center gap-2 border-gray-600 hover:bg-skrapper-lightPurple"
+              className="flex items-center gap-2 border border-blue-500/50 hover:bg-skrapper-lightPurple hover:border-blue-500 transition-all"
             >
               <CreditCard size={18} />
               <span>Buy Credits</span>
@@ -85,9 +94,13 @@ const Dashboard = () => {
         
         {/* Credit Status Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="bg-skrapper-cardBg border-[#2a2a4a] col-span-1 md:col-span-2">
+          <Card className="dashboard-card col-span-1 md:col-span-2 overflow-hidden relative">
+            <div className="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xl">Your Credits</CardTitle>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <Zap className="text-skrapper-accent" size={24} />
+                <span>Your Credits</span>
+              </CardTitle>
               <CardDescription className="text-gray-400">
                 Monitor your available credits and expiration
               </CardDescription>
@@ -96,7 +109,7 @@ const Dashboard = () => {
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="flex flex-col">
                   <span className="text-sm text-gray-400">Available Credits</span>
-                  <span className="text-3xl font-bold text-skrapper-accent">
+                  <span className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-skrapper-accent to-blue-400">
                     {profile?.credits?.toLocaleString() || "0"}
                   </span>
                 </div>
@@ -109,7 +122,7 @@ const Dashboard = () => {
                 <div>
                   <Button 
                     onClick={() => navigate("/buy-credits")}
-                    className="mt-2 md:mt-0 glowing-button"
+                    className="mt-2 md:mt-0 bg-gradient-to-r from-skrapper-accent to-blue-600 hover:from-blue-600 hover:to-skrapper-accent text-white shadow-md hover:shadow-lg transition-all"
                   >
                     <span>Get More Credits</span>
                   </Button>
@@ -118,9 +131,13 @@ const Dashboard = () => {
             </CardContent>
           </Card>
           
-          <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
+          <Card className="dashboard-card overflow-hidden relative group">
+            <div className="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xl">Quick Actions</CardTitle>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <TrendingUp className="text-skrapper-accent" size={22} />
+                <span>Quick Actions</span>
+              </CardTitle>
               <CardDescription className="text-gray-400">
                 Get started with a new order
               </CardDescription>
@@ -128,7 +145,7 @@ const Dashboard = () => {
             <CardContent className="space-y-4">
               <Button 
                 onClick={() => navigate("/put-order")}
-                className="w-full bg-skrapper-accent text-white hover:bg-skrapper-accentHover flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-skrapper-accent to-blue-600 hover:from-blue-600 hover:to-skrapper-accent text-white shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all duration-300"
               >
                 <PlusCircle size={18} />
                 <span>New Order</span>
@@ -136,7 +153,7 @@ const Dashboard = () => {
               <Button 
                 onClick={() => navigate("/listings")}
                 variant="outline" 
-                className="w-full border-gray-600 hover:bg-skrapper-lightPurple"
+                className="w-full border-blue-500/30 hover:border-blue-500 hover:bg-skrapper-lightPurple text-white transition-all"
               >
                 Browse Available Listings
               </Button>
@@ -146,7 +163,10 @@ const Dashboard = () => {
         
         {/* Recent Orders Section */}
         <div>
-          <h2 className="text-xl font-semibold mb-4">Recent Orders</h2>
+          <h2 className="text-2xl font-bold mb-5 flex items-center gap-2">
+            <Clock className="text-skrapper-accent" size={20} />
+            Recent Orders
+          </h2>
           
           {ordersLoading ? (
             <div className="flex justify-center py-8">
@@ -158,51 +178,48 @@ const Dashboard = () => {
                 orders.map((order) => (
                   <Card 
                     key={order.id} 
-                    className="bg-skrapper-cardBg border-[#2a2a4a] hover:shadow-lg transition-all duration-300"
+                    className="dashboard-card hover:shadow-2xl card-hover overflow-hidden relative group"
                   >
+                    <div className="absolute -right-20 -top-20 w-40 h-40 bg-blue-500/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <CardHeader className="pb-2">
                       <div className="flex justify-between items-start">
                         <div>
-                          <CardTitle className="text-lg">
+                          <CardTitle className="text-xl">
                             {order.package_size.toLocaleString()} Leads
                           </CardTitle>
                           <CardDescription className="text-gray-400">
                             {order.service_type === "pay-as-you-go" ? "Package" : "Credit"} Order
                           </CardDescription>
                         </div>
-                        <Badge 
-                          className={`${
-                            order.status === "completed" 
-                              ? "bg-green-600 hover:bg-green-700" 
-                              : order.status === "pending"
-                              ? "bg-yellow-600 hover:bg-yellow-700"
-                              : order.status === "processing"
-                              ? "bg-blue-600 hover:bg-blue-700"
-                              : "bg-red-600 hover:bg-red-700"
-                          }`}
-                        >
-                          {order.status === "completed" ? (
+                        {order.status === "completed" ? (
+                          <Badge className="bg-green-600 hover:bg-green-700 px-2 py-1">
                             <div className="flex items-center gap-1">
                               <CheckCircle2 size={14} />
                               <span>Completed</span>
                             </div>
-                          ) : order.status === "pending" ? (
+                          </Badge>
+                        ) : order.status === "pending" ? (
+                          <Badge className="bg-amber-600 hover:bg-amber-700 px-2 py-1">
                             <div className="flex items-center gap-1">
                               <Clock size={14} />
                               <span>Pending</span>
                             </div>
-                          ) : order.status === "processing" ? (
+                          </Badge>
+                        ) : order.status === "processing" ? (
+                          <Badge className="bg-blue-600 hover:bg-blue-700 px-2 py-1">
                             <div className="flex items-center gap-1">
                               <Clock size={14} />
                               <span>Processing</span>
                             </div>
-                          ) : (
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-red-600 hover:bg-red-700 px-2 py-1">
                             <div className="flex items-center gap-1">
                               <AlertCircle size={14} />
                               <span>Rejected</span>
                             </div>
-                          )}
-                        </Badge>
+                          </Badge>
+                        )}
                       </div>
                     </CardHeader>
                     <CardContent>
@@ -221,7 +238,7 @@ const Dashboard = () => {
                       
                       {order.status === "completed" ? (
                         <Button 
-                          className="w-full mt-4 bg-skrapper-accent hover:bg-skrapper-accentHover flex items-center justify-center gap-2"
+                          className="w-full mt-4 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 text-white flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
                           onClick={() => window.open(order.spreadsheet_link, "_blank")}
                           disabled={!order.spreadsheet_link}
                         >
@@ -229,27 +246,47 @@ const Dashboard = () => {
                           <span>Download CSV</span>
                         </Button>
                       ) : (
-                        <div className="mt-4 flex items-center gap-2 text-yellow-500 text-sm">
-                          <AlertCircle size={16} />
-                          <span>
-                            {order.status === "pending" && "Order is waiting for payment confirmation"}
-                            {order.status === "processing" && "Order is being processed"}
-                            {order.status === "rejected" && "Order was rejected"}
-                          </span>
+                        <div className="mt-4 flex items-center gap-2 text-sm">
+                          {order.status === "pending" && (
+                            <div className="flex items-center gap-2 text-yellow-400">
+                              <AlertCircle size={16} />
+                              <span>Waiting for payment confirmation</span>
+                            </div>
+                          )}
+                          {order.status === "processing" && (
+                            <div className="flex items-center gap-2 text-blue-400">
+                              <Clock size={16} />
+                              <span>Order is being processed</span>
+                            </div>
+                          )}
+                          {order.status === "rejected" && (
+                            <div className="flex items-center gap-2 text-red-400">
+                              <AlertCircle size={16} />
+                              <span>Order was rejected</span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </CardContent>
                   </Card>
                 ))
               ) : (
-                <div className="col-span-3 text-center py-8">
-                  <p className="text-gray-400">You haven't placed any orders yet.</p>
-                  <Button 
-                    onClick={() => navigate("/put-order")}
-                    className="mt-4 glowing-button"
-                  >
-                    Place Your First Order
-                  </Button>
+                <div className="col-span-3 text-center py-10 bg-gradient-to-br from-skrapper-cardBg to-skrapper-cardBgLight/80 rounded-xl border border-[#2a2a4a] backdrop-blur-sm shadow-xl">
+                  <div className="flex flex-col items-center">
+                    <div className="relative w-20 h-20 mb-4">
+                      <div className="absolute inset-0 bg-blue-500/20 rounded-full blur-xl animate-pulse"></div>
+                      <div className="relative flex items-center justify-center w-full h-full">
+                        <PlusCircle size={50} className="text-gray-400" />
+                      </div>
+                    </div>
+                    <p className="text-gray-400 mb-4">You haven't placed any orders yet.</p>
+                    <Button 
+                      onClick={() => navigate("/put-order")}
+                      className="bg-gradient-to-r from-skrapper-accent to-blue-600 hover:from-blue-600 hover:to-skrapper-accent text-white shadow-lg hover:shadow-xl transition-all"
+                    >
+                      Place Your First Order
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>

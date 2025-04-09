@@ -11,28 +11,28 @@
     --card-foreground: 0 0% 98%;
     --popover: 255 15% 8%;
     --popover-foreground: 0 0% 98%;
-    --primary: 220 100% 62%;
+    --primary: 230 80% 60%;
     --primary-foreground: 0 0% 98%;
     --secondary: 255 30% 20%;
     --secondary-foreground: 0 0% 98%;
     --muted: 255 30% 20%;
     --muted-foreground: 255 5% 64.9%;
-    --accent: 220 100% 62%;
+    --accent: 230 80% 60%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 255 20% 18%;
     --input: 255 20% 18%;
-    --ring: 220 100% 62%;
-    --radius: 0.5rem;
+    --ring: 230 80% 60%;
+    --radius: 0.75rem;
     --sidebar-background: 255 35% 8%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 220 100% 62%;
+    --sidebar-primary: 230 80% 60%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 255 25% 20%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 255 25% 20%;
-    --sidebar-ring: 220 100% 62%;
+    --sidebar-ring: 230 80% 60%;
   }
 }
 
@@ -48,7 +48,7 @@
 
   /* Custom scrollbar */
   ::-webkit-scrollbar {
-    width: 8px;
+    width: 6px;
   }
 
   ::-webkit-scrollbar-track {
@@ -74,6 +74,19 @@
   }
 
   .dashboard-card {
-    @apply bg-skrapper-cardBg rounded-lg p-5 shadow-md border border-[#2a2a4a];
+    @apply bg-gradient-to-br from-skrapper-cardBg to-skrapper-cardBgLight rounded-xl p-5 shadow-xl border border-[#2a2a4a] backdrop-blur-sm;
+  }
+  
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg transition-all;
+  }
+  
+  .nav-item-active {
+    @apply bg-skrapper-accent text-white;
+  }
+  
+  .nav-item-inactive {
+    @apply text-gray-300 hover:bg-skrapper-lightPurple hover:text-white;
   }
 }
+

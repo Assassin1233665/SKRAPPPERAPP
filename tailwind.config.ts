@@ -63,14 +63,16 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Custom colors for Skrapper - Updated for darker purple theme
+				// Custom colors for Skrapper - Updated for sleeker dark purple theme
 				skrapper: {
-					darkPurple: '#0f0c1d', // Darker purple background
-					accent: '#4e79ff', // Brighter blue accent
-					accentHover: '#3a62e3',
-					success: '#27ae60',
-					pending: '#e74c3c',
+					darkPurple: '#0a071a', // Darker purple background
+					accent: '#4361ee', // Brighter blue accent
+					accentHover: '#3a56e3',
+					success: '#10b981',
+					pending: '#f59e0b',
+					rejected: '#ef4444',
 					cardBg: '#1a1740', // Darker card background
+					cardBgLight: '#292761', // Slightly lighter for gradients
 					lightPurple: '#2d2867' // Darker light purple
 				}
 			},
@@ -106,26 +108,35 @@ export default {
 				},
 				'pulse-glow': {
 					'0%, 100%': {
-						boxShadow: '0 0 8px 2px rgba(78, 121, 255, 0.6)'
+						boxShadow: '0 0 8px 2px rgba(67, 97, 238, 0.6)'
 					},
 					'50%': {
-						boxShadow: '0 0 12px 4px rgba(78, 121, 255, 0.8)'
+						boxShadow: '0 0 12px 4px rgba(67, 97, 238, 0.8)'
 					}
-				}
+				},
+                'float': {
+                    '0%, 100%': {
+                        transform: 'translateY(0)'
+                    },
+                    '50%': {
+                        transform: 'translateY(-10px)'
+                    }
+                }
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.3s ease-in-out',
-				'pulse-glow': 'pulse-glow 2s infinite'
+				'pulse-glow': 'pulse-glow 2s infinite',
+                'float': 'float 3s ease-in-out infinite'
 			},
 			boxShadow: {
-				'glow': '0 0 8px 2px rgba(78, 121, 255, 0.6)',
-				'card': '0 4px 12px rgba(0, 0, 0, 0.3)'
+				'glow': '0 0 15px 2px rgba(67, 97, 238, 0.5)',
+				'card': '0 10px 25px -5px rgba(0, 0, 0, 0.3)'
 			},
 			backgroundImage: {
 				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-				'dark-gradient': 'linear-gradient(to bottom right, #0f0c1d, #1a1740)'
+				'dark-gradient': 'linear-gradient(to bottom right, #0a071a, #1a1740)'
 			}
 		}
 	},

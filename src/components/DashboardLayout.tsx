@@ -9,10 +9,11 @@ import {
   FileText, 
   Video, 
   LogOut, 
-  User,
+  UserCircle,
   Menu,
   X,
-  List
+  List,
+  BoltIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -27,14 +28,10 @@ type NavItemProps = {
 const NavItem = ({ to, icon, label, isActive }: NavItemProps) => (
   <Link
     to={to}
-    className={`flex items-center gap-2 px-4 py-3 rounded-md transition-all ${
-      isActive 
-        ? "bg-skrapper-accent text-white" 
-        : "text-gray-200 hover:bg-skrapper-lightPurple"
-    }`}
+    className={`nav-item ${isActive ? 'nav-item-active' : 'nav-item-inactive'}`}
   >
     {icon}
-    <span>{label}</span>
+    <span className="font-medium">{label}</span>
   </Link>
 );
 
@@ -59,29 +56,27 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   };
 
   const navigationItems = [
-    { to: "/dashboard", icon: <LayoutDashboard size={20} />, label: "Dashboard" },
-    { to: "/put-order", icon: <PlusCircle size={20} />, label: "Put Order" },
-    { to: "/buy-credits", icon: <CreditCard size={20} />, label: "Buy Credits" },
-    { to: "/orders", icon: <List size={20} />, label: "My Orders" },
-    { to: "/listings", icon: <FileText size={20} />, label: "Listings" },
-    { to: "/tutorials", icon: <Video size={20} />, label: "Tutorials" },
+    { to: "/dashboard", icon: <LayoutDashboard size={20} strokeWidth={2} />, label: "Dashboard" },
+    { to: "/put-order", icon: <PlusCircle size={20} strokeWidth={2} />, label: "Put Order" },
+    { to: "/buy-credits", icon: <CreditCard size={20} strokeWidth={2} />, label: "Buy Credits" },
+    { to: "/orders", icon: <List size={20} strokeWidth={2} />, label: "My Orders" },
+    { to: "/listings", icon: <FileText size={20} strokeWidth={2} />, label: "Listings" },
+    { to: "/tutorials", icon: <Video size={20} strokeWidth={2} />, label: "Tutorials" },
   ];
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-skrapper-darkPurple text-white">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gradient-to-br from-skrapper-darkPurple to-black text-white">
       {/* Mobile Menu Button */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-skrapper-lightPurple">
+      <div className="md:hidden flex items-center justify-between p-4 bg-black bg-opacity-40 backdrop-blur-md border-b border-[#2a2a4a]">
         <div className="flex items-center">
-          <img 
-            src="/lovable-uploads/1cdfa979-5a50-4dce-9e07-c542daf093ed.png" 
-            alt="Skrapper Logo" 
-            className="h-8 w-auto mr-2"
-          />
-          <span className="font-bold text-xl">Skrapper</span>
+          <div className="flex items-center space-x-2">
+            <BoltIcon size={28} className="text-skrapper-accent" />
+            <span className="font-bold text-xl tracking-tight">Skrapper</span>
+          </div>
         </div>
         <button 
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-md"
+          className="p-2 rounded-md text-white hover:bg-skrapper-lightPurple transition-colors"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -91,29 +86,27 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       <div 
         className={`
           ${mobileMenuOpen ? 'block' : 'hidden'} 
-          md:block bg-skrapper-lightPurple w-full md:w-64 flex-shrink-0 
-          md:h-screen overflow-y-auto transition-all duration-300 ease-in-out
+          md:block bg-black bg-opacity-50 backdrop-blur-md w-full md:w-64 flex-shrink-0 
+          md:h-screen overflow-y-auto transition-all duration-300 ease-in-out border-r border-[#2a2a4a]
         `}
       >
         {/* Logo and App Name */}
-        <div className="hidden md:flex items-center justify-center p-6 border-b border-[#2a2a4a]">
-          <img 
-            src="/lovable-uploads/1cdfa979-5a50-4dce-9e07-c542daf093ed.png" 
-            alt="Skrapper Logo" 
-            className="h-10 w-auto mr-2"
-          />
-          <span className="font-bold text-xl">Skrapper</span>
+        <div className="hidden md:flex items-center justify-start p-6 border-b border-[#2a2a4a]">
+          <div className="flex items-center space-x-3">
+            <BoltIcon size={28} className="text-skrapper-accent" />
+            <span className="font-bold text-xl tracking-tight">Skrapper</span>
+          </div>
         </div>
 
         {/* User Info */}
-        <div className="p-4 border-b border-[#2a2a4a]">
+        <div className="p-5 border-b border-[#2a2a4a]">
           <div className="flex items-center space-x-3">
-            <div className="bg-skrapper-accent rounded-full p-2">
-              <User size={20} className="text-white" />
+            <div className="bg-gradient-to-br from-skrapper-accent to-blue-700 rounded-full p-2">
+              <UserCircle size={24} className="text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-medium">{user?.email}</span>
-              <span className="text-sm text-gray-400">
+              <span className="font-medium truncate max-w-[180px]">{user?.email}</span>
+              <span className="text-sm text-blue-300 font-medium">
                 Credits: {profile?.credits?.toLocaleString() || 0}
               </span>
             </div>
@@ -121,7 +114,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-1">
+        <nav className="p-4 space-y-1.5">
           {navigationItems.map((item) => (
             <NavItem
               key={item.to}
@@ -134,10 +127,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </nav>
 
         {/* Sign Out Button */}
-        <div className="p-4 mt-auto border-t border-[#2a2a4a]">
+        <div className="p-4 mt-auto border-t border-[#2a2a4a] absolute bottom-0 w-full md:w-64">
           <Button 
             variant="outline" 
-            className="w-full flex items-center justify-center space-x-2 border-gray-600"
+            className="w-full flex items-center justify-center space-x-2 border-gray-600 hover:bg-skrapper-lightPurple hover:text-white transition-all"
             onClick={handleSignOut}
           >
             <LogOut size={18} />
@@ -147,8 +140,8 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+      <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-skrapper-darkPurple to-[#110c2a]">
+        <main className="flex-1 overflow-y-auto p-5 md:p-8">
           {children}
         </main>
       </div>
