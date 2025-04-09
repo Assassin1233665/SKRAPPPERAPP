@@ -38,7 +38,7 @@ const NavItem = ({ to, icon, label, isActive }: NavItemProps) => (
 );
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -112,7 +112,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             <div className="flex flex-col">
               <span className="font-medium">{user?.email}</span>
               <span className="text-sm text-gray-400">
-                Credits: {user?.credits?.toLocaleString() || 0}
+                Credits: {profile?.credits?.toLocaleString() || 0}
               </span>
             </div>
           </div>

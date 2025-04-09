@@ -8,7 +8,7 @@ import { CreditCard, Infinity, Clock, Award, Star } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const BuyCredits = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   
   const handleBuyMonthlyPackage = () => {
     window.location.href = "https://skrapper.gumroad.com/l/monthly";
@@ -37,17 +37,17 @@ const BuyCredits = () => {
               <div className="space-y-1">
                 <p className="text-sm text-gray-400">Available Credits</p>
                 <p className="text-3xl font-bold text-skrapper-accent">
-                  {user?.credits?.toLocaleString() || "0"}
+                  {profile?.credits?.toLocaleString() || "0"}
                 </p>
               </div>
               
-              {user?.credits_expiry ? (
+              {profile?.credits_expiry ? (
                 <div className="space-y-1">
                   <p className="text-sm text-gray-400">Expires On</p>
                   <div className="flex items-center gap-2">
                     <Clock size={18} className="text-yellow-400" />
                     <p className="font-medium">
-                      {new Date(user.credits_expiry).toLocaleDateString("en-US", {
+                      {new Date(profile?.credits_expiry).toLocaleDateString("en-US", {
                         year: 'numeric',
                         month: 'short',
                         day: 'numeric'

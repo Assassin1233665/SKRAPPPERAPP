@@ -44,7 +44,7 @@ const packageOptions = [
 const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/monthly";
 
 const PutOrder = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   
@@ -95,7 +95,7 @@ const PutOrder = () => {
       }
       
       const leadCount = parseInt(customLeadCount);
-      if (leadCount > (user?.credits || 0)) {
+      if (leadCount > (profile?.credits || 0)) {
         toast({
           title: "Insufficient credits",
           description: "You don't have enough credits for this order.",
@@ -207,7 +207,7 @@ const PutOrder = () => {
                   <div className="flex items-center gap-2 text-skrapper-accent">
                     <CreditCard size={24} />
                     <span className="text-lg font-medium">
-                      {user?.credits ? user.credits.toLocaleString() : "0"} Credits Available
+                      {profile?.credits ? profile.credits.toLocaleString() : "0"} Credits Available
                     </span>
                   </div>
                   <Button className="glowing-button">
@@ -309,7 +309,7 @@ const PutOrder = () => {
               <div className="flex justify-between items-center p-4 rounded-md bg-skrapper-darkPurple">
                 <div className="text-sm text-gray-400">Available Credits</div>
                 <div className="text-xl font-bold text-skrapper-accent">
-                  {user?.credits?.toLocaleString() || "0"}
+                  {profile?.credits?.toLocaleString() || "0"}
                 </div>
               </div>
               
@@ -322,7 +322,7 @@ const PutOrder = () => {
                   placeholder="Enter number of leads"
                   className="bg-skrapper-darkPurple border-[#2a2a4a]"
                   min="1"
-                  max={user?.credits?.toString() || "0"}
+                  max={profile?.credits?.toString() || "0"}
                 />
               </div>
               
@@ -351,7 +351,7 @@ const PutOrder = () => {
               
               <Button 
                 className="w-full glowing-button"
-                disabled={!customLeadCount || parseInt(customLeadCount) <= 0 || parseInt(customLeadCount) > (user?.credits || 0) || isSubmitting}
+                disabled={!customLeadCount || parseInt(customLeadCount) <= 0 || parseInt(customLeadCount) > (profile?.credits || 0) || isSubmitting}
                 onClick={initiateOrder}
               >
                 {isSubmitting ? (
@@ -364,7 +364,7 @@ const PutOrder = () => {
                 )}
               </Button>
               
-              {parseInt(customLeadCount) > (user?.credits || 0) && (
+              {parseInt(customLeadCount) > (profile?.credits || 0) && (
                 <div className="text-sm text-red-400 flex items-center gap-2">
                   <AlertTriangle size={16} />
                   <span>Not enough credits. <a href="/buy-credits" className="underline hover:text-skrapper-accent">Buy more credits</a></span>
