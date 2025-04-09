@@ -17,7 +17,7 @@ import Orders from './pages/Orders'
 import NotFound from './pages/NotFound'
 
 // Components
-import PrivateRoute from './components/PrivateRoute'
+import { PrivateRoute } from './components/PrivateRoute'
 
 // Create a react-query client
 const queryClient = new QueryClient()
