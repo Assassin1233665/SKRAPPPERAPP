@@ -1,22 +1,30 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { Session, User } from "@supabase/supabase-js";
 
 // Define types
-type User = {
+type Profile = {
   id: string;
-  email: string;
-  credits?: number;
+  credits: number;
   credits_expiry?: string;
+  subscription_active: boolean;
+  subscription_start?: string;
+  subscription_end?: string;
+  terms_accepted: boolean;
+  terms_accepted_date?: string;
 };
 
 type AuthContextType = {
   user: User | null;
+  profile: Profile | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
+  refreshProfile: () => Promise<void>;
 };
 
 // Create the context
@@ -25,55 +33,107 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // Create the provider component
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  useEffect(() => {
-    // Check if there's a user in local storage
-    const storedUser = localStorage.getItem("skrapper_user");
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (error) {
-        console.error("Failed to parse stored user:", error);
-        localStorage.removeItem("skrapper_user");
+  // Function to fetch user profile data from Supabase
+  const fetchProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return null;
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Error in fetchProfile:', error);
+      return null;
+    }
+  };
+
+  // Refresh user profile data
+  const refreshProfile = async () => {
+    if (user) {
+      const profileData = await fetchProfile(user.id);
+      if (profileData) {
+        setProfile(profileData);
       }
     }
-    
-    setIsLoading(false);
-    
-    // In a real implementation with Supabase, we would check the auth state here
-    // For now, this is a placeholder for the Supabase integration
+  };
+
+  useEffect(() => {
+    // Set up auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, newSession) => {
+        setSession(newSession);
+        setUser(newSession?.user ?? null);
+
+        if (newSession?.user) {
+          // Fetch user profile when session changes
+          // Use setTimeout to prevent potential deadlocks with Supabase auth
+          setTimeout(async () => {
+            const profileData = await fetchProfile(newSession.user.id);
+            setProfile(profileData);
+            setIsLoading(false);
+          }, 0);
+        } else {
+          setProfile(null);
+          setIsLoading(false);
+        }
+      }
+    );
+
+    // Check for existing session on page load
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+
+      if (currentSession?.user) {
+        fetchProfile(currentSession.user.id).then(profileData => {
+          setProfile(profileData);
+          setIsLoading(false);
+        });
+      } else {
+        setIsLoading(false);
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
-  // For now, we'll implement mock auth functions
-  // These will be replaced with actual Supabase auth when integrated
+  // Auth functions
   const signIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mock user for demo purposes
-      const mockUser = {
-        id: "user-123",
+      const { error } = await supabase.auth.signInWithPassword({
         email,
-        credits: 5000,
-        credits_expiry: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
-      };
-      
-      setUser(mockUser);
-      localStorage.setItem("skrapper_user", JSON.stringify(mockUser));
-      
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
       toast({
         title: "Signed in successfully",
         description: "Welcome back to Skrapper!",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Sign in error:", error);
       toast({
         title: "Sign in failed",
-        description: "Please check your credentials and try again.",
+        description: error.message || "Please check your credentials and try again.",
         variant: "destructive",
       });
       throw error;
@@ -85,18 +145,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUp = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
       toast({
         title: "Account created successfully",
         description: "Please check your email to confirm your account.",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Sign up error:", error);
       toast({
         title: "Sign up failed",
-        description: "Please try again with a different email.",
+        description: error.message || "Please try again with a different email.",
         variant: "destructive",
       });
       throw error;
@@ -108,21 +174,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     try {
       setIsLoading(true);
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        throw error;
+      }
+
       setUser(null);
-      localStorage.removeItem("skrapper_user");
+      setProfile(null);
       
       toast({
         title: "Signed out successfully",
         description: "You have been signed out of your account.",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Sign out error:", error);
       toast({
         title: "Sign out failed",
-        description: "Please try again.",
+        description: error.message || "Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -134,11 +203,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
+        profile,
         isLoading,
         signIn,
         signUp,
         signOut,
         isAuthenticated: !!user,
+        refreshProfile,
       }}
     >
       {children}

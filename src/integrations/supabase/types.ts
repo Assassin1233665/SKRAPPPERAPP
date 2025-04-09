@@ -9,13 +9,191 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      lead_listings: {
+        Row: {
+          country: string | null
+          created_at: string
+          description: string
+          download_link: string
+          featured: boolean
+          id: string
+          industry: string | null
+          lead_count: number
+          name: string
+          price: number
+          tags: string[]
+          updated_at: string
+          verification_status: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          description: string
+          download_link: string
+          featured?: boolean
+          id?: string
+          industry?: string | null
+          lead_count: number
+          name: string
+          price: number
+          tags?: string[]
+          updated_at?: string
+          verification_status: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          description?: string
+          download_link?: string
+          featured?: boolean
+          id?: string
+          industry?: string | null
+          lead_count?: number
+          name?: string
+          price?: number
+          tags?: string[]
+          updated_at?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          amount_paid: number | null
+          completed_at: string | null
+          created_at: string
+          gumroad_link: string
+          id: string
+          notes: string | null
+          package_size: number
+          payment_confirmed: boolean
+          service_type: string
+          spreadsheet_link: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_paid?: number | null
+          completed_at?: string | null
+          created_at?: string
+          gumroad_link: string
+          id?: string
+          notes?: string | null
+          package_size: number
+          payment_confirmed?: boolean
+          service_type: string
+          spreadsheet_link?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_paid?: number | null
+          completed_at?: string | null
+          created_at?: string
+          gumroad_link?: string
+          id?: string
+          notes?: string | null
+          package_size?: number
+          payment_confirmed?: boolean
+          service_type?: string
+          spreadsheet_link?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          credits: number
+          credits_expiry: string | null
+          id: string
+          subscription_active: boolean
+          subscription_end: string | null
+          subscription_start: string | null
+          terms_accepted: boolean
+          terms_accepted_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          credits?: number
+          credits_expiry?: string | null
+          id: string
+          subscription_active?: boolean
+          subscription_end?: string | null
+          subscription_start?: string | null
+          terms_accepted?: boolean
+          terms_accepted_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          credits_expiry?: string | null
+          id?: string
+          subscription_active?: boolean
+          subscription_end?: string | null
+          subscription_start?: string | null
+          terms_accepted?: boolean
+          terms_accepted_date?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tutorials: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          order: number
+          title: string
+          updated_at: string
+          youtube_embed_url: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          order?: number
+          title: string
+          updated_at?: string
+          youtube_embed_url: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          order?: number
+          title?: string
+          updated_at?: string
+          youtube_embed_url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      check_credits_expiry: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      deduct_credits: {
+        Args: { p_user_id: string; p_credit_amount: number }
+        Returns: boolean
+      }
+      extend_subscription: {
+        Args: { p_user_id: string; p_months_to_add?: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

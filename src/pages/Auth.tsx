@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -51,9 +51,16 @@ type SignUpFormValues = z.infer<typeof signUpSchema>;
 
 const Auth = () => {
   const [activeTab, setActiveTab] = useState<string>("signin");
-  const { signIn, signUp, isLoading } = useAuth();
+  const { signIn, signUp, isLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  
+  // Check if user is already authenticated, redirect to dashboard if they are
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/dashboard");
+    }
+  }, [isAuthenticated, navigate]);
   
   const signInForm = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
