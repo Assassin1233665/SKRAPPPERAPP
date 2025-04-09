@@ -17,8 +17,10 @@ type Order = {
   package_size: number;
   created_at: string;
   status: "pending" | "processing" | "completed" | "rejected";
+  payment_confirmed: boolean;
   spreadsheet_link?: string;
   amount_paid?: number;
+  gumroad_link: string;
 };
 
 const Orders = () => {
@@ -83,7 +85,22 @@ const Orders = () => {
     }
   };
 
-  const getStatusBadge = (status: Order["status"]) => {
+  const handlePaymentRedirect = (gumroadLink: string) => {
+    window.open(gumroadLink, "_blank");
+  };
+
+  const getStatusBadge = (status: Order["status"], paymentConfirmed: boolean) => {
+    if (!paymentConfirmed && status === "pending") {
+      return (
+        <Badge className="bg-amber-600 hover:bg-amber-700 px-2 py-1">
+          <div className="flex items-center gap-1">
+            <Clock size={14} />
+            <span>Pending</span>
+          </div>
+        </Badge>
+      );
+    }
+    
     switch (status) {
       case "completed":
         return (
@@ -95,6 +112,16 @@ const Orders = () => {
           </Badge>
         );
       case "pending":
+        if (paymentConfirmed) {
+          return (
+            <Badge className="bg-blue-600 hover:bg-blue-700 px-2 py-1">
+              <div className="flex items-center gap-1">
+                <Clock size={14} />
+                <span>Processing</span>
+              </div>
+            </Badge>
+          );
+        }
         return (
           <Badge className="bg-amber-600 hover:bg-amber-700 px-2 py-1">
             <div className="flex items-center gap-1">
@@ -125,20 +152,63 @@ const Orders = () => {
         return null;
     }
   };
+
+  const getOrderActionButton = (order: Order) => {
+    if (order.status === "completed" && order.spreadsheet_link) {
+      return (
+        <Button 
+          className="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
+          onClick={() => window.open(order.spreadsheet_link, "_blank")}
+        >
+          <DownloadCloud size={18} />
+          <span>Download</span>
+        </Button>
+      );
+    } 
+    
+    if (!order.payment_confirmed && order.status === "pending") {
+      return (
+        <Button
+          className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
+          onClick={() => handlePaymentRedirect(order.gumroad_link)}
+        >
+          <AlertCircle size={18} />
+          <span>Pay Now</span>
+        </Button>
+      );
+    }
+
+    return (
+      <div className="flex items-center gap-2 text-sm">
+        <AlertCircle size={16} className={
+          order.payment_confirmed && order.status === "pending" ? "text-blue-400" : 
+          order.status === "processing" ? "text-blue-400" : "text-red-400"
+        } />
+        <span className={
+          order.payment_confirmed && order.status === "pending" ? "text-blue-400" : 
+          order.status === "processing" ? "text-blue-400" : "text-red-400"
+        }>
+          {order.payment_confirmed && order.status === "pending" && "Processing order"}
+          {order.status === "processing" && "Processing order"}
+          {order.status === "rejected" && "Order rejected"}
+        </span>
+      </div>
+    );
+  };
   
   return (
     <DashboardLayout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200 flex items-center gap-2">
-            <Package2 className="text-skrapper-accent" size={26} />
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-300 via-indigo-300 to-purple-200 flex items-center gap-2">
+            <Package2 className="text-purple-400" size={26} />
             My Orders
           </h1>
         </div>
         
         {isLoading ? (
           <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-skrapper-accent"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
           </div>
         ) : (
           <div className="space-y-6">
@@ -149,17 +219,17 @@ const Orders = () => {
                     key={order.id} 
                     className="dashboard-card hover:shadow-2xl card-hover overflow-hidden relative group"
                   >
-                    <div className="absolute -right-20 -top-20 w-40 h-40 bg-blue-500/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="absolute -right-20 -top-20 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <CardHeader className="pb-2 flex flex-row justify-between items-start">
                       <div>
                         <CardTitle className="text-xl">
                           {order.package_size.toLocaleString()} Leads
                         </CardTitle>
-                        <div className="text-gray-400 text-sm">
+                        <div className="text-purple-300 text-sm">
                           {order.service_type === "pay-as-you-go" ? "Package" : "Credit"} Order
                         </div>
                       </div>
-                      {getStatusBadge(order.status)}
+                      {getStatusBadge(order.status, order.payment_confirmed)}
                     </CardHeader>
                     <CardContent>
                       <div className="pt-2 pb-1 text-sm text-gray-400 flex items-center gap-1">
@@ -176,31 +246,7 @@ const Orders = () => {
                       </div>
                       
                       <div className="flex justify-between mt-4">
-                        {order.status === "completed" ? (
-                          <Button 
-                            className="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
-                            onClick={() => window.open(order.spreadsheet_link, "_blank")}
-                            disabled={!order.spreadsheet_link}
-                          >
-                            <DownloadCloud size={18} />
-                            <span>Download</span>
-                          </Button>
-                        ) : (
-                          <div className="flex items-center gap-2 text-sm">
-                            <AlertCircle size={16} className={
-                              order.status === "pending" ? "text-yellow-400" : 
-                              order.status === "processing" ? "text-blue-400" : "text-red-400"
-                            } />
-                            <span className={
-                              order.status === "pending" ? "text-yellow-400" : 
-                              order.status === "processing" ? "text-blue-400" : "text-red-400"
-                            }>
-                              {order.status === "pending" && "Awaiting payment"}
-                              {order.status === "processing" && "Processing order"}
-                              {order.status === "rejected" && "Order rejected"}
-                            </span>
-                          </div>
-                        )}
+                        {getOrderActionButton(order)}
                         
                         <Button
                           variant="destructive"
@@ -217,18 +263,18 @@ const Orders = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-gradient-to-br from-skrapper-cardBg to-skrapper-cardBgLight/80 rounded-xl border border-[#2a2a4a] backdrop-blur-sm shadow-xl">
+              <div className="text-center py-12 bg-gradient-to-br from-skrapper-cardBg to-skrapper-cardBgLight/80 rounded-xl border border-purple-800/30 backdrop-blur-sm shadow-xl">
                 <div className="flex flex-col items-center">
                   <div className="relative w-20 h-20 mb-4">
-                    <div className="absolute inset-0 bg-blue-500/20 rounded-full blur-xl animate-pulse"></div>
+                    <div className="absolute inset-0 bg-purple-500/20 rounded-full blur-xl animate-pulse"></div>
                     <div className="relative flex items-center justify-center w-full h-full">
-                      <Package2 size={50} className="text-gray-400" />
+                      <Package2 size={50} className="text-purple-400" />
                     </div>
                   </div>
                   <p className="text-gray-400 mb-4">You haven't placed any orders yet.</p>
                   <Button 
                     onClick={() => window.location.href = "/put-order"}
-                    className="bg-gradient-to-r from-skrapper-accent to-blue-600 hover:from-blue-600 hover:to-skrapper-accent text-white shadow-lg hover:shadow-xl transition-all"
+                    className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg hover:shadow-xl transition-all"
                   >
                     Place Your First Order
                   </Button>

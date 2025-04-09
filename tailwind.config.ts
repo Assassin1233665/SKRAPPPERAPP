@@ -63,17 +63,29 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Custom colors for Skrapper - Updated for sleeker dark purple theme
+				// Updated color scheme with more rich purples
 				skrapper: {
 					darkPurple: '#0a071a', // Darker purple background
-					accent: '#4361ee', // Brighter blue accent
-					accentHover: '#3a56e3',
+					accent: '#8A2BE2', // Brighter purple accent
+					accentHover: '#7B1FA2',
 					success: '#10b981',
 					pending: '#f59e0b',
 					rejected: '#ef4444',
 					cardBg: '#1a1740', // Darker card background
 					cardBgLight: '#292761', // Slightly lighter for gradients
-					lightPurple: '#2d2867' // Darker light purple
+					lightPurple: '#2d2867', // Darker light purple
+					purple: {
+						50: '#F3E5F5',
+						100: '#E1BEE7',
+						200: '#CE93D8',
+						300: '#BA68C8',
+						400: '#AB47BC',
+						500: '#9C27B0',
+						600: '#8E24AA',
+						700: '#7B1FA2',
+						800: '#6A1B9A',
+						900: '#4A148C'
+					}
 				}
 			},
 			borderRadius: {
@@ -108,10 +120,10 @@ export default {
 				},
 				'pulse-glow': {
 					'0%, 100%': {
-						boxShadow: '0 0 8px 2px rgba(67, 97, 238, 0.6)'
+						boxShadow: '0 0 8px 2px rgba(138, 43, 226, 0.6)'
 					},
 					'50%': {
-						boxShadow: '0 0 12px 4px rgba(67, 97, 238, 0.8)'
+						boxShadow: '0 0 12px 4px rgba(138, 43, 226, 0.8)'
 					}
 				},
                 'float': {
@@ -131,12 +143,14 @@ export default {
                 'float': 'float 3s ease-in-out infinite'
 			},
 			boxShadow: {
-				'glow': '0 0 15px 2px rgba(67, 97, 238, 0.5)',
-				'card': '0 10px 25px -5px rgba(0, 0, 0, 0.3)'
+				'glow': '0 0 15px 2px rgba(138, 43, 226, 0.5)',
+				'card': '0 10px 25px -5px rgba(0, 0, 0, 0.3)',
+				'purple': '0 4px 20px -2px rgba(138, 43, 226, 0.25)'
 			},
 			backgroundImage: {
 				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-				'dark-gradient': 'linear-gradient(to bottom right, #0a071a, #1a1740)'
+				'dark-gradient': 'linear-gradient(to bottom right, #0a071a, #1a1740)',
+				'purple-glow': 'radial-gradient(circle at center, rgba(138, 43, 226, 0.15), transparent 70%)'
 			}
 		}
 	},

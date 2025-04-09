@@ -13,7 +13,7 @@ import {
   Menu,
   X,
   List,
-  BoltIcon
+  Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -65,18 +65,18 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   ];
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-gradient-to-br from-skrapper-darkPurple to-black text-white">
+    <div className="flex flex-col md:flex-row min-h-screen bg-skrapper-darkPurple text-white">
       {/* Mobile Menu Button */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-black bg-opacity-40 backdrop-blur-md border-b border-[#2a2a4a]">
+      <div className="md:hidden flex items-center justify-between p-4 bg-black bg-opacity-40 backdrop-blur-md border-b border-purple-900/30">
         <div className="flex items-center">
           <div className="flex items-center space-x-2">
-            <BoltIcon size={28} className="text-skrapper-accent" />
+            <Zap size={28} className="text-purple-500" />
             <span className="font-bold text-xl tracking-tight">Skrapper</span>
           </div>
         </div>
         <button 
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-md text-white hover:bg-skrapper-lightPurple transition-colors"
+          className="p-2 rounded-md text-white hover:bg-purple-900/50 transition-colors"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -87,26 +87,26 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         className={`
           ${mobileMenuOpen ? 'block' : 'hidden'} 
           md:block bg-black bg-opacity-50 backdrop-blur-md w-full md:w-64 flex-shrink-0 
-          md:h-screen overflow-y-auto transition-all duration-300 ease-in-out border-r border-[#2a2a4a]
+          md:h-screen overflow-y-auto transition-all duration-300 ease-in-out border-r border-purple-900/30
         `}
       >
         {/* Logo and App Name */}
-        <div className="hidden md:flex items-center justify-start p-6 border-b border-[#2a2a4a]">
+        <div className="hidden md:flex items-center justify-start p-6 border-b border-purple-900/30">
           <div className="flex items-center space-x-3">
-            <BoltIcon size={28} className="text-skrapper-accent" />
+            <Zap size={28} className="text-purple-500" />
             <span className="font-bold text-xl tracking-tight">Skrapper</span>
           </div>
         </div>
 
         {/* User Info */}
-        <div className="p-5 border-b border-[#2a2a4a]">
+        <div className="p-5 border-b border-purple-900/30">
           <div className="flex items-center space-x-3">
-            <div className="bg-gradient-to-br from-skrapper-accent to-blue-700 rounded-full p-2">
+            <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-full p-2">
               <UserCircle size={24} className="text-white" />
             </div>
             <div className="flex flex-col">
               <span className="font-medium truncate max-w-[180px]">{user?.email}</span>
-              <span className="text-sm text-blue-300 font-medium">
+              <span className="text-sm text-purple-300 font-medium">
                 Credits: {profile?.credits?.toLocaleString() || 0}
               </span>
             </div>
@@ -127,10 +127,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </nav>
 
         {/* Sign Out Button */}
-        <div className="p-4 mt-auto border-t border-[#2a2a4a] absolute bottom-0 w-full md:w-64">
+        <div className="p-4 mt-auto border-t border-purple-900/30 absolute bottom-0 w-full md:w-64">
           <Button 
             variant="outline" 
-            className="w-full flex items-center justify-center space-x-2 border-gray-600 hover:bg-skrapper-lightPurple hover:text-white transition-all"
+            className="w-full flex items-center justify-center space-x-2 border-gray-600 hover:bg-purple-900/50 hover:text-white transition-all"
             onClick={handleSignOut}
           >
             <LogOut size={18} />
@@ -140,7 +140,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-skrapper-darkPurple to-[#110c2a]">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto p-5 md:p-8">
           {children}
         </main>
