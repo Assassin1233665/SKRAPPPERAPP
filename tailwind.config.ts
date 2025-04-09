@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,6 +62,16 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				// Custom colors for Skrapper
+				skrapper: {
+					darkPurple: '#141429',
+					accent: '#3498db',
+					accentHover: '#2980b9',
+					success: '#27ae60',
+					pending: '#e74c3c',
+					cardBg: '#1a1a35',
+					lightPurple: '#32325d'
 				}
 			},
 			borderRadius: {
@@ -84,11 +95,37 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'fade-in': {
+					'0%': {
+						opacity: '0'
+					},
+					'100%': {
+						opacity: '1'
+					}
+				},
+				'pulse-glow': {
+					'0%, 100%': {
+						boxShadow: '0 0 8px 2px rgba(52, 152, 219, 0.6)'
+					},
+					'50%': {
+						boxShadow: '0 0 12px 4px rgba(52, 152, 219, 0.8)'
+					}
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'fade-in': 'fade-in 0.3s ease-in-out',
+				'pulse-glow': 'pulse-glow 2s infinite'
+			},
+			boxShadow: {
+				'glow': '0 0 8px 2px rgba(52, 152, 219, 0.6)',
+				'card': '0 4px 12px rgba(0, 0, 0, 0.15)'
+			},
+			backgroundImage: {
+				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+				'dark-gradient': 'linear-gradient(to bottom right, #141429, #1c1c3a)'
 			}
 		}
 	},

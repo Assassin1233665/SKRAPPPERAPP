@@ -1,0 +1,192 @@
+
+import React from "react";
+import DashboardLayout from "@/components/DashboardLayout";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { CreditCard, Infinity, Clock, Award, Star } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+
+const BuyCredits = () => {
+  const { user } = useAuth();
+  
+  const handleBuyMonthlyPackage = () => {
+    window.location.href = "https://skrapper.gumroad.com/l/monthly";
+  };
+  
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold">Buy Credits</h1>
+          <p className="text-gray-400 mt-1">
+            Purchase lead generation credits for your account
+          </p>
+        </div>
+        
+        {/* Credit Status */}
+        <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
+          <CardHeader className="pb-2">
+            <CardTitle>Current Credit Balance</CardTitle>
+            <CardDescription className="text-gray-400">
+              Your available credits and expiration details
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-sm text-gray-400">Available Credits</p>
+                <p className="text-3xl font-bold text-skrapper-accent">
+                  {user?.credits?.toLocaleString() || "0"}
+                </p>
+              </div>
+              
+              {user?.credits_expiry ? (
+                <div className="space-y-1">
+                  <p className="text-sm text-gray-400">Expires On</p>
+                  <div className="flex items-center gap-2">
+                    <Clock size={18} className="text-yellow-400" />
+                    <p className="font-medium">
+                      {new Date(user.credits_expiry).toLocaleDateString("en-US", {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center text-gray-400">
+                  <p>No active credits</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Monthly Package */}
+        <div className="mt-8">
+          <h2 className="text-xl font-semibold mb-4">Monthly Package</h2>
+          
+          <Card className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-3">
+              <Badge className="bg-skrapper-accent hover:bg-skrapper-accent flex items-center gap-1 px-3 py-1">
+                <Star size={14} className="fill-white" />
+                <span>Best Value</span>
+              </Badge>
+            </div>
+            
+            <CardHeader className="pb-2">
+              <CardTitle className="text-2xl">Monthly Subscription</CardTitle>
+              <CardDescription className="text-gray-300">
+                The most cost-effective way to generate leads
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent className="space-y-6">
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-bold">$750</span>
+                <span className="text-gray-300">/month</span>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="bg-skrapper-accent/20 p-2 rounded-full">
+                    <Infinity size={20} className="text-skrapper-accent" />
+                  </div>
+                  <div>
+                    <p className="font-medium">1.5 Million Lead Credits</p>
+                    <p className="text-sm text-gray-400">Renews monthly</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="bg-skrapper-accent/20 p-2 rounded-full">
+                    <Clock size={20} className="text-skrapper-accent" />
+                  </div>
+                  <div>
+                    <p className="font-medium">30-Day Validity</p>
+                    <p className="text-sm text-gray-400">Credits expire after 30 days</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="bg-skrapper-accent/20 p-2 rounded-full">
+                    <Award size={20} className="text-skrapper-accent" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Premium Support</p>
+                    <p className="text-sm text-gray-400">Priority customer service</p>
+                  </div>
+                </div>
+              </div>
+              
+              <Button 
+                onClick={handleBuyMonthlyPackage}
+                className="w-full glowing-button py-6 text-lg"
+              >
+                <CreditCard className="mr-2" size={20} />
+                <span>Buy Package</span>
+              </Button>
+              
+              <p className="text-center text-sm text-gray-400">
+                Subscription will renew automatically every month. Cancel anytime.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+        
+        {/* Benefits Section */}
+        <div className="mt-8">
+          <h2 className="text-xl font-semibold mb-4">Why Choose Credits?</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
+              <CardHeader>
+                <div className="bg-skrapper-accent/20 p-3 rounded-full w-fit">
+                  <CreditCard size={24} className="text-skrapper-accent" />
+                </div>
+                <CardTitle className="mt-4">Flexibility</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-400">
+                  Choose exactly how many leads you need for each order, without being locked into fixed packages.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
+              <CardHeader>
+                <div className="bg-skrapper-accent/20 p-3 rounded-full w-fit">
+                  <Award size={24} className="text-skrapper-accent" />
+                </div>
+                <CardTitle className="mt-4">Bulk Savings</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-400">
+                  Significantly lower cost per lead when purchasing the monthly subscription compared to individual packages.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
+              <CardHeader>
+                <div className="bg-skrapper-accent/20 p-3 rounded-full w-fit">
+                  <Clock size={24} className="text-skrapper-accent" />
+                </div>
+                <CardTitle className="mt-4">Convenience</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-400">
+                  Place orders instantly without going through the payment process each time. Perfect for frequent users.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default BuyCredits;
