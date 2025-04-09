@@ -63,15 +63,15 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Custom colors for Skrapper
+				// Custom colors for Skrapper - Updated for darker purple theme
 				skrapper: {
-					darkPurple: '#141429',
-					accent: '#3498db',
-					accentHover: '#2980b9',
+					darkPurple: '#0f0c1d', // Darker purple background
+					accent: '#4e79ff', // Brighter blue accent
+					accentHover: '#3a62e3',
 					success: '#27ae60',
 					pending: '#e74c3c',
-					cardBg: '#1a1a35',
-					lightPurple: '#32325d'
+					cardBg: '#1a1740', // Darker card background
+					lightPurple: '#2d2867' // Darker light purple
 				}
 			},
 			borderRadius: {
@@ -106,10 +106,10 @@ export default {
 				},
 				'pulse-glow': {
 					'0%, 100%': {
-						boxShadow: '0 0 8px 2px rgba(52, 152, 219, 0.6)'
+						boxShadow: '0 0 8px 2px rgba(78, 121, 255, 0.6)'
 					},
 					'50%': {
-						boxShadow: '0 0 12px 4px rgba(52, 152, 219, 0.8)'
+						boxShadow: '0 0 12px 4px rgba(78, 121, 255, 0.8)'
 					}
 				}
 			},
@@ -120,12 +120,12 @@ export default {
 				'pulse-glow': 'pulse-glow 2s infinite'
 			},
 			boxShadow: {
-				'glow': '0 0 8px 2px rgba(52, 152, 219, 0.6)',
-				'card': '0 4px 12px rgba(0, 0, 0, 0.15)'
+				'glow': '0 0 8px 2px rgba(78, 121, 255, 0.6)',
+				'card': '0 4px 12px rgba(0, 0, 0, 0.3)'
 			},
 			backgroundImage: {
 				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-				'dark-gradient': 'linear-gradient(to bottom right, #141429, #1c1c3a)'
+				'dark-gradient': 'linear-gradient(to bottom right, #0f0c1d, #1a1740)'
 			}
 		}
 	},

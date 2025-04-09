@@ -11,7 +11,8 @@ import {
   LogOut, 
   User,
   Menu,
-  X
+  X,
+  List
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -61,6 +62,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     { to: "/dashboard", icon: <LayoutDashboard size={20} />, label: "Dashboard" },
     { to: "/put-order", icon: <PlusCircle size={20} />, label: "Put Order" },
     { to: "/buy-credits", icon: <CreditCard size={20} />, label: "Buy Credits" },
+    { to: "/orders", icon: <List size={20} />, label: "My Orders" },
     { to: "/listings", icon: <FileText size={20} />, label: "Listings" },
     { to: "/tutorials", icon: <Video size={20} />, label: "Tutorials" },
   ];
@@ -71,7 +73,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       <div className="md:hidden flex items-center justify-between p-4 bg-skrapper-lightPurple">
         <div className="flex items-center">
           <img 
-            src="/lovable-uploads/7fc36256-ac5c-4cea-8ad8-66d07e2108cd.png" 
+            src="/lovable-uploads/1cdfa979-5a50-4dce-9e07-c542daf093ed.png" 
             alt="Skrapper Logo" 
             className="h-8 w-auto mr-2"
           />
@@ -96,7 +98,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         {/* Logo and App Name */}
         <div className="hidden md:flex items-center justify-center p-6 border-b border-[#2a2a4a]">
           <img 
-            src="/lovable-uploads/7fc36256-ac5c-4cea-8ad8-66d07e2108cd.png" 
+            src="/lovable-uploads/1cdfa979-5a50-4dce-9e07-c542daf093ed.png" 
             alt="Skrapper Logo" 
             className="h-10 w-auto mr-2"
           />

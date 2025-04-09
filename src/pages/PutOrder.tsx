@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { AlertTriangle, CreditCard, DollarSign, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 // Package options for pay-as-you-go
 const packageOptions = [
@@ -40,8 +41,8 @@ const packageOptions = [
   { value: "100k", label: "100,000 Leads", price: 399.99, redirectUrl: "https://skrapper.gumroad.com/l/100kleads" },
 ];
 
-// Credit-based plan redirect URL
-const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/monthly";
+// Credit-based plan redirect URL - Updated to the new URL
+const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
 
 const PutOrder = () => {
   const { user, profile } = useAuth();
@@ -81,6 +82,7 @@ const PutOrder = () => {
         type: "package",
         package: packageOption.label,
         price: packageOption.price,
+        packageSize: parseInt(packageOption.value.replace("k", "000")),
         redirectUrl: packageOption.redirectUrl
       });
       
@@ -115,30 +117,40 @@ const PutOrder = () => {
   };
   
   const handleTermsAccepted = async () => {
-    if (!pendingOrderData) return;
+    if (!pendingOrderData || !user) return;
     
     setIsSubmitting(true);
     
     try {
-      // Simulate API call to create order in database
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      toast({
-        title: "Order created successfully",
-        description: `Your order for ${
-          pendingOrderData.type === "package" 
-            ? pendingOrderData.package 
-            : `${pendingOrderData.leadCount.toLocaleString()} leads`
-        } has been created.`,
-      });
-      
-      // If it's a package order, redirect to Gumroad
       if (pendingOrderData.type === "package") {
+        // Create order in the database
+        const { error } = await supabase.from("orders").insert({
+          user_id: user.id,
+          service_type: "pay-as-you-go",
+          package_size: pendingOrderData.packageSize,
+          gumroad_link: pendingOrderData.redirectUrl,
+          status: "pending"
+        });
+        
+        if (error) throw error;
+        
+        // Redirect to Gumroad for payment
         window.location.href = pendingOrderData.redirectUrl;
+        
       } else {
-        // If it's a credit order, just show success and go back to dashboard
-        // In a real implementation, you would deduct the credits here
-        navigate("/dashboard");
+        // Create order in the database using credits
+        const { error } = await supabase.from("orders").insert({
+          user_id: user.id,
+          service_type: "credit-based",
+          package_size: pendingOrderData.leadCount,
+          gumroad_link: pendingOrderData.redirectUrl,
+          status: "pending"
+        });
+        
+        if (error) throw error;
+        
+        // Redirect to subscription page for credits
+        window.location.href = pendingOrderData.redirectUrl;
       }
     } catch (error) {
       console.error("Order creation error:", error);
@@ -147,10 +159,8 @@ const PutOrder = () => {
         description: "Please try again. If the problem persists, contact support.",
         variant: "destructive",
       });
-    } finally {
       setIsSubmitting(false);
       setShowTermsModal(false);
-      setPendingOrderData(null);
     }
   };
   

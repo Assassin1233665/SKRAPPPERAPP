@@ -11,7 +11,7 @@ const BuyCredits = () => {
   const { user, profile } = useAuth();
   
   const handleBuyMonthlyPackage = () => {
-    window.location.href = "https://skrapper.gumroad.com/l/monthly";
+    window.location.href = "https://skrapper.gumroad.com/l/leadsmonthly";
   };
   
   return (
