@@ -116,7 +116,7 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <img 
-            src="/lovable-uploads/7fc36256-ac5c-4cea-8ad8-66d07e2108cd.png" 
+            src="/lovable-uploads/760717cb-ea73-4e96-a9ee-ce3ef2911c43.png" 
             alt="Skrapper Logo" 
             className="h-16 w-auto mx-auto mb-4"
           />

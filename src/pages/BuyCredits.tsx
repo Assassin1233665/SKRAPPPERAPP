@@ -1,3 +1,4 @@
+
 import React from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +12,10 @@ const BuyCredits = () => {
   
   const handleBuyMonthlyPackage = () => {
     window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank");
+  };
+  
+  const handleBuySubscription = () => {
+    window.open("https://skrapper.gumroad.com/l/monthly", "_blank");
   };
   
   return (
@@ -120,13 +125,23 @@ const BuyCredits = () => {
                 </div>
               </div>
               
-              <Button 
-                onClick={handleBuyMonthlyPackage}
-                className="w-full glowing-button py-6 text-lg"
-              >
-                <CreditCard className="mr-2" size={20} />
-                <span>Buy Package</span>
-              </Button>
+              <div className="space-y-4">
+                <Button 
+                  onClick={handleBuyMonthlyPackage}
+                  className="w-full glowing-button py-6 text-lg"
+                >
+                  <CreditCard className="mr-2" size={20} />
+                  <span>Buy Package</span>
+                </Button>
+                
+                <Button 
+                  onClick={handleBuySubscription}
+                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 py-6 text-lg"
+                >
+                  <CreditCard className="mr-2" size={20} />
+                  <span>Buy Subscription</span>
+                </Button>
+              </div>
               
               <p className="text-center text-sm text-gray-400">
                 Subscription will renew automatically every month. Cancel anytime.

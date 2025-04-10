@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import TermsAndConditionsModal from "@/components/TermsAndConditionsModal";
@@ -13,91 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 
-const mockListings = [
-  {
-    id: "list-1",
-    name: "SaaS_Companies_USA_5k.csv",
-    description: "SaaS company decision makers with verified emails",
-    price: 19.99,
-    leadCount: 5000,
-    tags: ["SaaS", "USA", "Verified"],
-    country: "USA",
-    verified: true,
-    industry: "Technology",
-    lastUpdated: "2025-03-15T10:00:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/5000leads"
-  },
-  {
-    id: "list-2",
-    name: "Marketing_Agencies_Global_2k.csv",
-    description: "Marketing agency owners and directors worldwide",
-    price: 7.99,
-    leadCount: 2000,
-    tags: ["Marketing", "Global", "Agencies"],
-    country: "Global",
-    verified: false,
-    industry: "Marketing",
-    lastUpdated: "2025-03-20T14:30:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/2000leads"
-  },
-  {
-    id: "list-3",
-    name: "Tech_Startups_EU_3k.csv",
-    description: "Tech startup founders and CTOs in European Union",
-    price: 11.99,
-    leadCount: 3000,
-    tags: ["Startups", "EU", "Tech", "Founders"],
-    country: "EU",
-    verified: true,
-    industry: "Technology",
-    lastUpdated: "2025-04-01T09:15:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/3000leads"
-  },
-  {
-    id: "list-4",
-    name: "Healthcare_Professionals_USA_4k.csv",
-    description: "Healthcare professionals and administrators in the USA",
-    price: 15.99,
-    leadCount: 4000,
-    tags: ["Healthcare", "USA", "Medical"],
-    country: "USA",
-    verified: true,
-    industry: "Healthcare",
-    lastUpdated: "2025-03-25T11:45:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/4000leads"
-  },
-  {
-    id: "list-5",
-    name: "Finance_Executives_APAC_6k.csv",
-    description: "Finance executives and decision makers in Asia-Pacific",
-    price: 23.99,
-    leadCount: 6000,
-    tags: ["Finance", "APAC", "Executives"],
-    country: "APAC",
-    verified: false,
-    industry: "Finance",
-    lastUpdated: "2025-04-05T13:20:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/6000leads"
-  },
-  {
-    id: "list-6",
-    name: "Ecommerce_Owners_USA_10k.csv",
-    description: "E-commerce store owners and managers in the USA",
-    price: 39.99,
-    leadCount: 10000,
-    tags: ["Ecommerce", "USA", "Retail"],
-    country: "USA",
-    verified: true,
-    industry: "Retail",
-    lastUpdated: "2025-04-02T15:10:00Z",
-    redirectUrl: "https://skrapper.gumroad.com/l/10kleads"
-  },
-];
-
-const countries = Array.from(new Set(mockListings.map(listing => listing.country)));
-const industries = Array.from(new Set(mockListings.map(listing => listing.industry)));
-const allTags = Array.from(new Set(mockListings.flatMap(listing => listing.tags)));
-
 const Listings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -112,28 +28,74 @@ const Listings = () => {
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   
-  const filteredListings = mockListings.filter(listing => {
+  const [listings, setListings] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [countries, setCountries] = useState<string[]>([]);
+  const [industries, setIndustries] = useState<string[]>([]);
+  const [allTags, setAllTags] = useState<string[]>([]);
+  
+  // Fetch listings from Supabase
+  useEffect(() => {
+    const fetchListings = async () => {
+      setIsLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from("lead_listings")
+          .select("*")
+          .order("featured", { ascending: false });
+        
+        if (error) throw error;
+        
+        // Set listings
+        setListings(data || []);
+        
+        // Extract unique countries, industries, and tags
+        if (data && data.length > 0) {
+          const uniqueCountries = Array.from(new Set(data.map(item => item.country).filter(Boolean)));
+          const uniqueIndustries = Array.from(new Set(data.map(item => item.industry).filter(Boolean)));
+          const uniqueTags = Array.from(new Set(data.flatMap(item => item.tags || [])));
+          
+          setCountries(uniqueCountries as string[]);
+          setIndustries(uniqueIndustries as string[]);
+          setAllTags(uniqueTags as string[]);
+        }
+      } catch (error) {
+        console.error("Error fetching listings:", error);
+        toast({
+          title: "Failed to fetch listings",
+          description: "Please try again later.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchListings();
+  }, [toast]);
+  
+  const filteredListings = listings.filter(listing => {
     const matchesSearch = 
       searchTerm === "" || 
       listing.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       listing.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      listing.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      (listing.tags && listing.tags.some((tag: string) => tag.toLowerCase().includes(searchTerm.toLowerCase())));
     
     const matchesCountry = 
       selectedCountries.length === 0 || 
-      selectedCountries.includes(listing.country);
+      (listing.country && selectedCountries.includes(listing.country));
     
     const matchesIndustry = 
       selectedIndustries.length === 0 || 
-      selectedIndustries.includes(listing.industry);
+      (listing.industry && selectedIndustries.includes(listing.industry));
     
     const matchesTags = 
       selectedTags.length === 0 || 
-      selectedTags.some(tag => listing.tags.includes(tag));
+      (listing.tags && selectedTags.some(tag => listing.tags.includes(tag)));
     
     const matchesVerified = 
       !verifiedOnly || 
-      listing.verified;
+      (listing.verification_status === "verified");
     
     return matchesSearch && matchesCountry && matchesIndustry && matchesTags && matchesVerified;
   });
@@ -180,8 +142,8 @@ const Listings = () => {
       const { error } = await supabase.from("orders").insert({
         user_id: user.id,
         service_type: "lead-listing",
-        package_size: selectedListing.leadCount,
-        gumroad_link: selectedListing.redirectUrl,
+        package_size: selectedListing.lead_count,
+        gumroad_link: selectedListing.redirect_url || "",
         status: "pending",
         amount_paid: selectedListing.price
       });
@@ -193,7 +155,10 @@ const Listings = () => {
         description: "You'll be redirected to complete your purchase.",
       });
       
-      window.open(selectedListing.redirectUrl, "_blank");
+      // Open in a new tab
+      if (selectedListing.redirect_url) {
+        window.open(selectedListing.redirect_url, "_blank");
+      }
     } catch (error) {
       console.error("Purchase error:", error);
       toast({
@@ -268,67 +233,73 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Country</h3>
-                  <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
-                    <div className="space-y-2">
-                      {countries.map(country => (
-                        <div key={country} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={`country-${country}`} 
-                            checked={selectedCountries.includes(country)} 
-                            onCheckedChange={() => handleCountryChange(country)}
-                            className="border-gray-500 data-[state=checked]:bg-skrapper-accent"
-                          />
-                          <label htmlFor={`country-${country}`} className="text-sm cursor-pointer">
-                            {country}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </div>
-                
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Industry</h3>
-                  <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
-                    <div className="space-y-2">
-                      {industries.map(industry => (
-                        <div key={industry} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={`industry-${industry}`} 
-                            checked={selectedIndustries.includes(industry)} 
-                            onCheckedChange={() => handleIndustryChange(industry)}
-                            className="border-gray-500 data-[state=checked]:bg-skrapper-accent"
-                          />
-                          <label htmlFor={`industry-${industry}`} className="text-sm cursor-pointer">
-                            {industry}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </div>
-                
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Tags</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {allTags.map(tag => (
-                      <Badge 
-                        key={tag}
-                        variant="outline"
-                        className={`cursor-pointer border-gray-600 ${
-                          selectedTags.includes(tag) 
-                            ? "bg-skrapper-accent border-skrapper-accent" 
-                            : "hover:bg-skrapper-lightPurple"
-                        }`}
-                        onClick={() => handleTagChange(tag)}
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
+                {countries.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Country</h3>
+                    <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
+                      <div className="space-y-2">
+                        {countries.map(country => (
+                          <div key={country} className="flex items-center space-x-2">
+                            <Checkbox 
+                              id={`country-${country}`} 
+                              checked={selectedCountries.includes(country)} 
+                              onCheckedChange={() => handleCountryChange(country)}
+                              className="border-gray-500 data-[state=checked]:bg-skrapper-accent"
+                            />
+                            <label htmlFor={`country-${country}`} className="text-sm cursor-pointer">
+                              {country}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
                   </div>
-                </div>
+                )}
+                
+                {industries.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Industry</h3>
+                    <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
+                      <div className="space-y-2">
+                        {industries.map(industry => (
+                          <div key={industry} className="flex items-center space-x-2">
+                            <Checkbox 
+                              id={`industry-${industry}`} 
+                              checked={selectedIndustries.includes(industry)} 
+                              onCheckedChange={() => handleIndustryChange(industry)}
+                              className="border-gray-500 data-[state=checked]:bg-skrapper-accent"
+                            />
+                            <label htmlFor={`industry-${industry}`} className="text-sm cursor-pointer">
+                              {industry}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                )}
+                
+                {allTags.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Tags</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {allTags.map(tag => (
+                        <Badge 
+                          key={tag}
+                          variant="outline"
+                          className={`cursor-pointer border-gray-600 ${
+                            selectedTags.includes(tag) 
+                              ? "bg-skrapper-accent border-skrapper-accent" 
+                              : "hover:bg-skrapper-lightPurple"
+                          }`}
+                          onClick={() => handleTagChange(tag)}
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -375,65 +346,71 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Country</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {countries.map(country => (
-                      <Badge 
-                        key={country}
-                        variant="outline"
-                        className={`cursor-pointer border-gray-600 ${
-                          selectedCountries.includes(country) 
-                            ? "bg-skrapper-accent border-skrapper-accent" 
-                            : "hover:bg-skrapper-lightPurple"
-                        }`}
-                        onClick={() => handleCountryChange(country)}
-                      >
-                        {country}
-                      </Badge>
-                    ))}
+                {countries.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Country</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {countries.map(country => (
+                        <Badge 
+                          key={country}
+                          variant="outline"
+                          className={`cursor-pointer border-gray-600 ${
+                            selectedCountries.includes(country) 
+                              ? "bg-skrapper-accent border-skrapper-accent" 
+                              : "hover:bg-skrapper-lightPurple"
+                          }`}
+                          onClick={() => handleCountryChange(country)}
+                        >
+                          {country}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
                 
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Industry</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {industries.map(industry => (
-                      <Badge 
-                        key={industry}
-                        variant="outline"
-                        className={`cursor-pointer border-gray-600 ${
-                          selectedIndustries.includes(industry) 
-                            ? "bg-skrapper-accent border-skrapper-accent" 
-                            : "hover:bg-skrapper-lightPurple"
-                        }`}
-                        onClick={() => handleIndustryChange(industry)}
-                      >
-                        {industry}
-                      </Badge>
-                    ))}
+                {industries.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Industry</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {industries.map(industry => (
+                        <Badge 
+                          key={industry}
+                          variant="outline"
+                          className={`cursor-pointer border-gray-600 ${
+                            selectedIndustries.includes(industry) 
+                              ? "bg-skrapper-accent border-skrapper-accent" 
+                              : "hover:bg-skrapper-lightPurple"
+                          }`}
+                          onClick={() => handleIndustryChange(industry)}
+                        >
+                          {industry}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
                 
-                <div className="space-y-3">
-                  <h3 className="text-sm font-medium">Tags</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {allTags.map(tag => (
-                      <Badge 
-                        key={tag}
-                        variant="outline"
-                        className={`cursor-pointer border-gray-600 ${
-                          selectedTags.includes(tag) 
-                            ? "bg-skrapper-accent border-skrapper-accent" 
-                            : "hover:bg-skrapper-lightPurple"
-                        }`}
-                        onClick={() => handleTagChange(tag)}
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
+                {allTags.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium">Tags</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {allTags.map(tag => (
+                        <Badge 
+                          key={tag}
+                          variant="outline"
+                          className={`cursor-pointer border-gray-600 ${
+                            selectedTags.includes(tag) 
+                              ? "bg-skrapper-accent border-skrapper-accent" 
+                              : "hover:bg-skrapper-lightPurple"
+                          }`}
+                          onClick={() => handleTagChange(tag)}
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </CardContent>
             </Card>
           )}
@@ -449,7 +426,11 @@ const Listings = () => {
               />
             </div>
             
-            {filteredListings.length > 0 ? (
+            {isLoading ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 size={48} className="animate-spin text-skrapper-accent" />
+              </div>
+            ) : filteredListings.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredListings.map(listing => (
                   <Card 
@@ -462,7 +443,7 @@ const Listings = () => {
                         <CardTitle className="text-lg font-bold truncate" title={listing.name}>
                           {listing.name}
                         </CardTitle>
-                        {listing.verified && (
+                        {listing.verification_status === "verified" && (
                           <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1">
                             <ShieldCheck size={12} />
                             <span>Verified</span>
@@ -478,25 +459,27 @@ const Listings = () => {
                           ${listing.price.toFixed(2)}
                         </div>
                         <div className="text-sm text-gray-400">
-                          {listing.leadCount.toLocaleString()} leads
+                          {listing.lead_count.toLocaleString()} leads
                         </div>
                       </div>
                       
-                      <div className="flex flex-wrap gap-2">
-                        {listing.tags.map(tag => (
-                          <Badge 
-                            key={tag} 
-                            variant="outline"
-                            className="border-gray-600"
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
+                      {listing.tags && listing.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {listing.tags.map((tag: string) => (
+                            <Badge 
+                              key={tag} 
+                              variant="outline"
+                              className="border-gray-600"
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </CardContent>
                     <CardFooter className="pt-2 pb-4">
                       <div className="text-xs text-gray-500">
-                        Last updated: {new Date(listing.lastUpdated).toLocaleDateString()}
+                        Last updated: {new Date(listing.updated_at).toLocaleDateString()}
                       </div>
                     </CardFooter>
                   </Card>
@@ -526,7 +509,7 @@ const Listings = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center justify-between">
                 <span className="text-xl">{selectedListing.name}</span>
-                {selectedListing.verified && (
+                {selectedListing.verification_status === "verified" && (
                   <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1">
                     <ShieldCheck size={12} />
                     <span>Verified</span>
@@ -542,7 +525,7 @@ const Listings = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Lead Count</h3>
-                  <p className="text-xl font-bold">{selectedListing.leadCount.toLocaleString()}</p>
+                  <p className="text-xl font-bold">{selectedListing.lead_count.toLocaleString()}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Price</h3>
@@ -552,37 +535,39 @@ const Listings = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Country</h3>
-                  <p>{selectedListing.country}</p>
+                  <p>{selectedListing.country || "Global"}</p>
                 </div>
               </div>
               
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Industry</h3>
-                  <p>{selectedListing.industry}</p>
+                  <p>{selectedListing.industry || "Various"}</p>
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Last Updated</h3>
-                  <p>{new Date(selectedListing.lastUpdated).toLocaleDateString("en-US", {
+                  <p>{new Date(selectedListing.updated_at).toLocaleDateString("en-US", {
                     year: 'numeric',
                     month: 'short',
                     day: 'numeric'
                   })}</p>
                 </div>
-                <div>
-                  <h3 className="text-sm font-medium text-gray-400">Tags</h3>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {selectedListing.tags.map((tag: string) => (
-                      <Badge 
-                        key={tag} 
-                        variant="outline"
-                        className="border-gray-600"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
+                {selectedListing.tags && selectedListing.tags.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-400">Tags</h3>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {selectedListing.tags.map((tag: string) => (
+                        <Badge 
+                          key={tag} 
+                          variant="outline"
+                          className="border-gray-600"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
             
