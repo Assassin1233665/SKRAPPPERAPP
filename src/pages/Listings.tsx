@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import TermsAndConditionsModal from "@/components/TermsAndConditionsModal";
@@ -15,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 
 const Listings = () => {
-  const { user } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
@@ -34,7 +33,6 @@ const Listings = () => {
   const [industries, setIndustries] = useState<string[]>([]);
   const [allTags, setAllTags] = useState<string[]>([]);
   
-  // Fetch listings from Supabase
   useEffect(() => {
     const fetchListings = async () => {
       setIsLoading(true);
@@ -46,10 +44,8 @@ const Listings = () => {
         
         if (error) throw error;
         
-        // Set listings
         setListings(data || []);
         
-        // Extract unique countries, industries, and tags
         if (data && data.length > 0) {
           const uniqueCountries = Array.from(new Set(data.map(item => item.country).filter(Boolean)));
           const uniqueIndustries = Array.from(new Set(data.map(item => item.industry).filter(Boolean)));
@@ -155,9 +151,14 @@ const Listings = () => {
         description: "You'll be redirected to complete your purchase.",
       });
       
-      // Open in a new tab
       if (selectedListing.redirect_url) {
-        window.open(selectedListing.redirect_url, "_blank");
+        window.open(selectedListing.redirect_url, "_blank", "noopener,noreferrer");
+      } else {
+        toast({
+          title: "Missing redirect URL",
+          description: "The listing is missing a payment URL. Please contact support.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error("Purchase error:", error);

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -42,9 +43,10 @@ const packageOptions = [
 
 // Credit-based plan redirect URL - Updated to the new URL
 const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
+const MONTHLY_SUBSCRIPTION_URL = "https://skrapper.gumroad.com/l/monthly";
 
 const PutOrder = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   
@@ -134,22 +136,37 @@ const PutOrder = () => {
         if (error) throw error;
         
         // Redirect to Gumroad for payment
-        window.open(pendingOrderData.redirectUrl, "_blank");
+        window.open(pendingOrderData.redirectUrl, "_blank", "noopener,noreferrer");
         
       } else {
+        // Deduct credits immediately for credit-based orders
+        const { error: updateError } = await supabase.rpc('deduct_credits', {
+          p_user_id: user.id,
+          p_credit_amount: pendingOrderData.leadCount
+        });
+        
+        if (updateError) {
+          throw updateError;
+        }
+        
         // Create order in the database using credits
         const { error } = await supabase.from("orders").insert({
           user_id: user.id,
           service_type: "credit-based",
           package_size: pendingOrderData.leadCount,
-          gumroad_link: pendingOrderData.redirectUrl,
-          status: "pending"
+          gumroad_link: MONTHLY_CREDITS_URL,
+          status: "processing" // Set to processing instead of pending
         });
         
         if (error) throw error;
         
-        // Redirect to subscription page for credits
-        window.open(pendingOrderData.redirectUrl, "_blank");
+        // Refresh user profile to get updated credit count
+        await refreshProfile();
+        
+        toast({
+          title: "Order placed successfully",
+          description: `Your order for ${pendingOrderData.leadCount.toLocaleString()} leads is now processing.`,
+        });
       }
     } catch (error) {
       console.error("Order creation error:", error);
@@ -158,8 +175,10 @@ const PutOrder = () => {
         description: "Please try again. If the problem persists, contact support.",
         variant: "destructive",
       });
+    } finally {
       setIsSubmitting(false);
       setShowTermsModal(false);
+      setOrderType(null);
     }
   };
   
