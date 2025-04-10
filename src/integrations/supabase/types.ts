@@ -21,6 +21,7 @@ export type Database = {
           lead_count: number
           name: string
           price: number
+          redirect_url: string | null
           tags: string[]
           updated_at: string
           verification_status: string
@@ -36,6 +37,7 @@ export type Database = {
           lead_count: number
           name: string
           price: number
+          redirect_url?: string | null
           tags?: string[]
           updated_at?: string
           verification_status: string
@@ -51,6 +53,7 @@ export type Database = {
           lead_count?: number
           name?: string
           price?: number
+          redirect_url?: string | null
           tags?: string[]
           updated_at?: string
           verification_status?: string

@@ -1,4 +1,3 @@
-
 import React from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +10,7 @@ const BuyCredits = () => {
   const { user, profile } = useAuth();
   
   const handleBuyMonthlyPackage = () => {
-    window.location.href = "https://skrapper.gumroad.com/l/leadsmonthly";
+    window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank");
   };
   
   return (

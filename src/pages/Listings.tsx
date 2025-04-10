@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import TermsAndConditionsModal from "@/components/TermsAndConditionsModal";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,8 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Check, Download, FileText, Search, ShieldCheck, X, Loader2, Filter } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/context/AuthContext";
 
-// Mock data for listings
 const mockListings = [
   {
     id: "list-1",
@@ -94,12 +94,12 @@ const mockListings = [
   },
 ];
 
-// Unique filter values
 const countries = Array.from(new Set(mockListings.map(listing => listing.country)));
 const industries = Array.from(new Set(mockListings.map(listing => listing.industry)));
 const allTags = Array.from(new Set(mockListings.flatMap(listing => listing.tags)));
 
 const Listings = () => {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
@@ -108,36 +108,29 @@ const Listings = () => {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   
-  // Listing detail modal state
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   
-  // Filter listings based on search and filters
   const filteredListings = mockListings.filter(listing => {
-    // Search term filter
     const matchesSearch = 
       searchTerm === "" || 
       listing.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       listing.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       listing.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     
-    // Country filter
     const matchesCountry = 
       selectedCountries.length === 0 || 
       selectedCountries.includes(listing.country);
     
-    // Industry filter
     const matchesIndustry = 
       selectedIndustries.length === 0 || 
       selectedIndustries.includes(listing.industry);
     
-    // Tags filter
     const matchesTags = 
       selectedTags.length === 0 || 
       selectedTags.some(tag => listing.tags.includes(tag));
     
-    // Verified filter
     const matchesVerified = 
       !verifiedOnly || 
       listing.verified;
@@ -178,22 +171,29 @@ const Listings = () => {
   };
   
   const handleTermsAccepted = async () => {
-    if (!selectedListing) return;
+    if (!selectedListing || !user) return;
     
     setIsProcessing(true);
     setTermsModalOpen(false);
     
     try {
-      // Simulate API call to record purchase intent
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const { error } = await supabase.from("orders").insert({
+        user_id: user.id,
+        service_type: "lead-listing",
+        package_size: selectedListing.leadCount,
+        gumroad_link: selectedListing.redirectUrl,
+        status: "pending",
+        amount_paid: selectedListing.price
+      });
+      
+      if (error) throw error;
       
       toast({
         title: "Redirecting to payment",
         description: "You'll be redirected to complete your purchase.",
       });
       
-      // Redirect to Gumroad for payment
-      window.location.href = selectedListing.redirectUrl;
+      window.open(selectedListing.redirectUrl, "_blank");
     } catch (error) {
       console.error("Purchase error:", error);
       toast({
@@ -203,6 +203,7 @@ const Listings = () => {
       });
     } finally {
       setIsProcessing(false);
+      setSelectedListing(null);
     }
   };
   
@@ -236,7 +237,6 @@ const Listings = () => {
         </div>
         
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* Filters - Desktop */}
           <div className="hidden lg:block w-64 space-y-6 flex-shrink-0">
             <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
               <CardHeader className="pb-2">
@@ -253,7 +253,6 @@ const Listings = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Verification Filter */}
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
                     <Checkbox 
@@ -269,7 +268,6 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                {/* Country Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Country</h3>
                   <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
@@ -291,7 +289,6 @@ const Listings = () => {
                   </ScrollArea>
                 </div>
                 
-                {/* Industry Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Industry</h3>
                   <ScrollArea className="h-32 w-full rounded-md border border-[#2a2a4a] p-2">
@@ -313,7 +310,6 @@ const Listings = () => {
                   </ScrollArea>
                 </div>
                 
-                {/* Tags Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Tags</h3>
                   <div className="flex flex-wrap gap-2">
@@ -337,7 +333,6 @@ const Listings = () => {
             </Card>
           </div>
           
-          {/* Filters - Mobile */}
           {showFilters && (
             <Card className="lg:hidden bg-skrapper-cardBg border-[#2a2a4a]">
               <CardHeader className="pb-2">
@@ -365,7 +360,6 @@ const Listings = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Verification Filter */}
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
                     <Checkbox 
@@ -381,7 +375,6 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                {/* Country Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Country</h3>
                   <div className="flex flex-wrap gap-2">
@@ -402,7 +395,6 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                {/* Industry Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Industry</h3>
                   <div className="flex flex-wrap gap-2">
@@ -423,7 +415,6 @@ const Listings = () => {
                   </div>
                 </div>
                 
-                {/* Tags Filter */}
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium">Tags</h3>
                   <div className="flex flex-wrap gap-2">
@@ -447,9 +438,7 @@ const Listings = () => {
             </Card>
           )}
           
-          {/* Listing Content */}
           <div className="flex-1">
-            {/* Search Bar */}
             <div className="relative mb-6">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input 
@@ -460,7 +449,6 @@ const Listings = () => {
               />
             </div>
             
-            {/* Listings Grid */}
             {filteredListings.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredListings.map(listing => (
@@ -532,7 +520,6 @@ const Listings = () => {
         </div>
       </div>
       
-      {/* Listing Detail Modal */}
       {selectedListing && (
         <Dialog open={!!selectedListing} onOpenChange={() => setSelectedListing(null)}>
           <DialogContent className="bg-skrapper-cardBg text-white border-[#2a2a4a] max-w-2xl">
@@ -643,7 +630,6 @@ const Listings = () => {
         </Dialog>
       )}
       
-      {/* Terms and Conditions Modal */}
       <TermsAndConditionsModal 
         isOpen={termsModalOpen}
         onClose={() => setTermsModalOpen(false)}

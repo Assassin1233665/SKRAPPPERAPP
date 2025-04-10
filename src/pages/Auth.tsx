@@ -30,7 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, Loader2 } from "lucide-react";
+import { Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 
 const signInSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
@@ -51,6 +51,8 @@ type SignUpFormValues = z.infer<typeof signUpSchema>;
 
 const Auth = () => {
   const [activeTab, setActiveTab] = useState<string>("signin");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const { signIn, signUp, isLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -99,6 +101,14 @@ const Auth = () => {
     } catch (error) {
       console.error("Sign up error:", error);
     }
+  };
+  
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+  
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword(!showConfirmPassword);
   };
   
   return (
@@ -171,11 +181,18 @@ const Auth = () => {
                             <div className="relative">
                               <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                               <Input 
-                                type="password" 
+                                type={showPassword ? "text" : "password"}
                                 placeholder="••••••" 
-                                className="pl-9 bg-skrapper-darkPurple border-[#2a2a4a]" 
+                                className="pl-9 pr-10 bg-skrapper-darkPurple border-[#2a2a4a]" 
                                 {...field} 
                               />
+                              <button
+                                type="button"
+                                className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                                onClick={togglePasswordVisibility}
+                              >
+                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </button>
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -243,11 +260,18 @@ const Auth = () => {
                             <div className="relative">
                               <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                               <Input 
-                                type="password" 
+                                type={showPassword ? "text" : "password"}
                                 placeholder="••••••" 
-                                className="pl-9 bg-skrapper-darkPurple border-[#2a2a4a]" 
+                                className="pl-9 pr-10 bg-skrapper-darkPurple border-[#2a2a4a]" 
                                 {...field} 
                               />
+                              <button
+                                type="button"
+                                className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                                onClick={togglePasswordVisibility}
+                              >
+                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </button>
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -264,11 +288,18 @@ const Auth = () => {
                             <div className="relative">
                               <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                               <Input 
-                                type="password" 
+                                type={showConfirmPassword ? "text" : "password"}
                                 placeholder="••••••" 
-                                className="pl-9 bg-skrapper-darkPurple border-[#2a2a4a]" 
+                                className="pl-9 pr-10 bg-skrapper-darkPurple border-[#2a2a4a]" 
                                 {...field} 
                               />
+                              <button
+                                type="button"
+                                className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                                onClick={toggleConfirmPasswordVisibility}
+                              >
+                                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </button>
                             </div>
                           </FormControl>
                           <FormMessage />

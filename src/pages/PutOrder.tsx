@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -135,7 +134,7 @@ const PutOrder = () => {
         if (error) throw error;
         
         // Redirect to Gumroad for payment
-        window.location.href = pendingOrderData.redirectUrl;
+        window.open(pendingOrderData.redirectUrl, "_blank");
         
       } else {
         // Create order in the database using credits
@@ -150,7 +149,7 @@ const PutOrder = () => {
         if (error) throw error;
         
         // Redirect to subscription page for credits
-        window.location.href = pendingOrderData.redirectUrl;
+        window.open(pendingOrderData.redirectUrl, "_blank");
       }
     } catch (error) {
       console.error("Order creation error:", error);
