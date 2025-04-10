@@ -72,7 +72,7 @@ const Dashboard = () => {
 
   const handlePaymentRedirect = (gumroadLink?: string) => {
     if (gumroadLink) {
-      window.open(gumroadLink, "_blank");
+      window.open(gumroadLink, "_blank", "noopener,noreferrer");
     }
   };
   
@@ -254,7 +254,7 @@ const Dashboard = () => {
                       {order.status === "completed" && order.spreadsheet_link ? (
                         <Button 
                           className="w-full mt-4 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 text-white flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
-                          onClick={() => window.open(order.spreadsheet_link, "_blank")}
+                          onClick={() => window.open(order.spreadsheet_link, "_blank", "noopener,noreferrer")}
                         >
                           <DownloadCloud size={18} />
                           <span>Download CSV</span>

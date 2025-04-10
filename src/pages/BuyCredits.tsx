@@ -11,11 +11,11 @@ const BuyCredits = () => {
   const { user, profile } = useAuth();
   
   const handleBuyMonthlyPackage = () => {
-    window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank");
+    window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank", "noopener,noreferrer");
   };
   
   const handleBuySubscription = () => {
-    window.open("https://skrapper.gumroad.com/l/monthly", "_blank");
+    window.open("https://skrapper.gumroad.com/l/monthly", "_blank", "noopener,noreferrer");
   };
   
   return (

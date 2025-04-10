@@ -60,8 +60,11 @@ const Orders = () => {
         .eq("user_id", user?.id);
       
       if (error) {
+        console.error("Delete error:", error);
         throw new Error("Failed to delete order");
       }
+      
+      return orderId;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
@@ -70,7 +73,8 @@ const Orders = () => {
         description: "The order has been successfully deleted.",
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Delete mutation error:", error);
       toast({
         title: "Error deleting order",
         description: "Failed to delete the order. Please try again.",
@@ -86,7 +90,7 @@ const Orders = () => {
   };
 
   const handlePaymentRedirect = (gumroadLink: string) => {
-    window.open(gumroadLink, "_blank");
+    window.open(gumroadLink, "_blank", "noopener,noreferrer");
   };
 
   const getStatusBadge = (status: Order["status"], paymentConfirmed: boolean) => {
@@ -158,7 +162,7 @@ const Orders = () => {
       return (
         <Button 
           className="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
-          onClick={() => window.open(order.spreadsheet_link, "_blank")}
+          onClick={() => window.open(order.spreadsheet_link, "_blank", "noopener,noreferrer")}
         >
           <DownloadCloud size={18} />
           <span>Download</span>
