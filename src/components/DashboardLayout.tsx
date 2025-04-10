@@ -70,8 +70,11 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       <div className="md:hidden flex items-center justify-between p-4 bg-black bg-opacity-40 backdrop-blur-md border-b border-purple-900/30">
         <div className="flex items-center">
           <div className="flex items-center space-x-2">
-            <Zap size={28} className="text-purple-500" />
-            <span className="font-bold text-xl tracking-tight">Skrapper</span>
+            <div className="relative">
+              <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse opacity-70"></div>
+              <Zap size={28} className="relative text-white" />
+            </div>
+            <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-indigo-300">Skrapper</span>
           </div>
         </div>
         <button 
@@ -86,22 +89,25 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       <div 
         className={`
           ${mobileMenuOpen ? 'block' : 'hidden'} 
-          md:block bg-black bg-opacity-50 backdrop-blur-md w-full md:w-64 flex-shrink-0 
+          md:block bg-gradient-to-b from-skrapper-cardBg to-black/90 backdrop-blur-md w-full md:w-64 flex-shrink-0 
           md:h-screen overflow-y-auto transition-all duration-300 ease-in-out border-r border-purple-900/30
         `}
       >
         {/* Logo and App Name */}
         <div className="hidden md:flex items-center justify-start p-6 border-b border-purple-900/30">
           <div className="flex items-center space-x-3">
-            <Zap size={28} className="text-purple-500" />
-            <span className="font-bold text-xl tracking-tight">Skrapper</span>
+            <div className="relative">
+              <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse opacity-70"></div>
+              <Zap size={28} className="relative text-white" />
+            </div>
+            <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-indigo-300">Skrapper</span>
           </div>
         </div>
 
         {/* User Info */}
         <div className="p-5 border-b border-purple-900/30">
           <div className="flex items-center space-x-3">
-            <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-full p-2">
+            <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-full p-2 shadow-purple">
               <UserCircle size={24} className="text-white" />
             </div>
             <div className="flex flex-col">
@@ -130,7 +136,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="p-4 mt-auto border-t border-purple-900/30 absolute bottom-0 w-full md:w-64">
           <Button 
             variant="outline" 
-            className="w-full flex items-center justify-center space-x-2 border-gray-600 hover:bg-purple-900/50 hover:text-white transition-all"
+            className="w-full flex items-center justify-center space-x-2 border-purple-800/30 hover:bg-purple-900/50 hover:text-white transition-all"
             onClick={handleSignOut}
           >
             <LogOut size={18} />

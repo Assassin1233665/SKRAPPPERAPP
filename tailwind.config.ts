@@ -63,7 +63,7 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Updated color scheme with more rich purples
+				// Enhanced color scheme with richer purples
 				skrapper: {
 					darkPurple: '#0a071a', // Darker purple background
 					accent: '#8A2BE2', // Brighter purple accent
