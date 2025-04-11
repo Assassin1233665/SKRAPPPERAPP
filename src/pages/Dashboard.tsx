@@ -1,9 +1,9 @@
-
-import React from "react";
+import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { 
   DownloadCloud, 
   Clock, 
@@ -12,12 +12,14 @@ import {
   PlusCircle, 
   CreditCard,
   TrendingUp, 
-  Zap
+  Zap,
+  Shield
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 
 // Types
 type Order = {
@@ -32,9 +34,27 @@ type Order = {
   gumroad_link?: string;
 };
 
+type SubscriptionPlan = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  lead_credits: number;
+  validity_days: number;
+  features: string[];
+  gumroad_link: string;
+  featured: boolean;
+  is_custom: boolean;
+  display_order: number;
+};
+
 const Dashboard = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   
   // Fetch orders from Supabase
   const { data: orders = [], isLoading: ordersLoading } = useQuery({
@@ -57,6 +77,24 @@ const Dashboard = () => {
     },
     enabled: !!user,
   });
+
+  // Fetch subscription plans
+  const { data: subscriptionPlans = [], isLoading: plansLoading } = useQuery({
+    queryKey: ["subscription_plans"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("subscription_plans")
+        .select("*")
+        .order("display_order");
+      
+      if (error) {
+        console.error("Error fetching subscription plans:", error);
+        return [];
+      }
+      
+      return data as SubscriptionPlan[];
+    },
+  });
   
   // Format the credit expiry date if it exists
   const formatExpiryDate = (dateString?: string) => {
@@ -73,6 +111,65 @@ const Dashboard = () => {
   const handlePaymentRedirect = (gumroadLink?: string) => {
     if (gumroadLink) {
       window.open(gumroadLink, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  // Admin only - activate subscription for testing
+  const isAdmin = user?.email === "admin@example.com"; // Replace with your admin check
+  
+  const openAdminModal = () => {
+    setSelectedUserId(user?.id || null);
+    setShowAdminModal(true);
+  };
+
+  const activateUserSubscription = async () => {
+    if (!selectedUserId || !selectedPlanId) {
+      toast({
+        title: "Error",
+        description: "Missing user ID or plan ID",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const { error } = await supabase.rpc('activate_user_subscription', {
+        p_user_id: selectedUserId,
+        p_plan_id: selectedPlanId
+      });
+
+      if (error) throw error;
+
+      // Record in subscription history
+      const selectedPlan = subscriptionPlans.find(plan => plan.id === selectedPlanId);
+      const expiryDate = new Date();
+      expiryDate.setDate(expiryDate.getDate() + (selectedPlan?.validity_days || 30));
+
+      const { error: historyError } = await supabase
+        .from('subscription_history')
+        .insert({
+          user_id: selectedUserId,
+          plan_id: selectedPlanId,
+          expires_at: expiryDate.toISOString(),
+        });
+
+      if (historyError) throw historyError;
+
+      toast({
+        title: "Success",
+        description: "Subscription activated successfully",
+      });
+
+      // Refresh profile to get updated credits and subscription status
+      await refreshProfile();
+      setShowAdminModal(false);
+    } catch (error: any) {
+      console.error("Error activating subscription:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Could not activate subscription",
+        variant: "destructive",
+      });
     }
   };
   
@@ -97,21 +194,45 @@ const Dashboard = () => {
               <CreditCard size={18} />
               <span>Buy Credits</span>
             </Button>
+            
+            {/* Admin button - only for testing */}
+            {isAdmin && (
+              <Button 
+                variant="admin"
+                onClick={openAdminModal}
+                className="flex items-center gap-2"
+              >
+                <Shield size={18} />
+                <span>Admin</span>
+              </Button>
+            )}
           </div>
         </div>
         
-        {/* Credit Status Section */}
+        {/* Subscription Status Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="dashboard-card col-span-1 md:col-span-2 overflow-hidden relative group">
             <div className="absolute -right-10 -top-10 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <CardHeader className="pb-2">
-              <CardTitle className="text-2xl flex items-center gap-2">
-                <Zap className="text-purple-400" size={24} />
-                <span>Your Credits</span>
-              </CardTitle>
-              <CardDescription className="text-purple-300/80">
-                Monitor your available credits and expiration
-              </CardDescription>
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="text-2xl flex items-center gap-2">
+                    <Zap className="text-purple-400" size={24} />
+                    <span>Your Credits</span>
+                  </CardTitle>
+                  <CardDescription className="text-purple-300/80">
+                    Monitor your available credits and expiration
+                  </CardDescription>
+                </div>
+                {profile?.subscription_active && (
+                  <Badge className="bg-green-600 hover:bg-green-700 px-3 py-1.5">
+                    <div className="flex items-center gap-1">
+                      <CheckCircle2 size={14} />
+                      <span>Active Subscription</span>
+                    </div>
+                  </Badge>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col md:flex-row justify-between gap-6">
@@ -136,6 +257,39 @@ const Dashboard = () => {
                   </Button>
                 </div>
               </div>
+              
+              {/* Subscription details - show only if active */}
+              {profile?.subscription_active && (
+                <div className="mt-6 p-4 bg-purple-800/20 rounded-lg border border-purple-700/30">
+                  <h3 className="text-lg font-medium mb-2">Subscription Details</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-purple-300/80">Status</p>
+                      <p className="font-medium text-green-400">Active</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-purple-300/80">Start Date</p>
+                      <p className="font-medium">
+                        {profile?.subscription_start ? new Date(profile.subscription_start).toLocaleDateString() : '-'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-purple-300/80">End Date</p>
+                      <p className="font-medium">
+                        {profile?.subscription_end ? new Date(profile.subscription_end).toLocaleDateString() : '-'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-purple-300/80">Renewal</p>
+                      <p className="font-medium text-gray-300">
+                        {profile?.subscription_end ? 
+                          `Auto-renews on ${new Date(profile.subscription_end).toLocaleDateString()}` : 
+                          'Not scheduled'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
           
@@ -315,6 +469,64 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Admin Modal - Only for testing purposes */}
+      <Dialog open={showAdminModal} onOpenChange={setShowAdminModal}>
+        <DialogContent className="sm:max-w-[425px] bg-skrapper-darkPurple text-white border-purple-800">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Admin Controls</DialogTitle>
+            <DialogDescription className="text-gray-300">
+              Activate subscription for testing purposes
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-4">
+            {plansLoading ? (
+              <div className="flex justify-center py-4">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-500"></div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-300">Select a Plan:</h3>
+                <div className="grid grid-cols-1 gap-2">
+                  {subscriptionPlans.map(plan => (
+                    <div
+                      key={plan.id}
+                      className={`p-3 rounded-md border cursor-pointer transition-all ${
+                        selectedPlanId === plan.id
+                          ? "border-purple-500 bg-purple-800/30"
+                          : "border-gray-700 hover:border-gray-500"
+                      }`}
+                      onClick={() => setSelectedPlanId(plan.id)}
+                    >
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <h4 className="font-medium">{plan.name}</h4>
+                          <p className="text-sm text-gray-400">{plan.lead_credits.toLocaleString()} credits</p>
+                        </div>
+                        <p className="font-bold">${plan.price}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowAdminModal(false)}>
+                Cancel
+              </Button>
+              <Button 
+                variant="admin" 
+                onClick={activateUserSubscription}
+                disabled={!selectedPlanId}
+              >
+                Activate Subscription
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };

@@ -147,6 +147,47 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_history: {
+        Row: {
+          activated_at: string
+          created_at: string
+          expires_at: string
+          id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_history_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           created_at: string
@@ -233,9 +274,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_user_subscription: {
+        Args: { p_user_id: string; p_plan_id: string }
+        Returns: boolean
+      }
       check_credits_expiry: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      deactivate_user_subscription: {
+        Args: { p_user_id: string }
+        Returns: boolean
       }
       deduct_credits: {
         Args: { p_user_id: string; p_credit_amount: number }
