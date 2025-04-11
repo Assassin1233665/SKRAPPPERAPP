@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import TermsAndConditionsModal from "@/components/TermsAndConditionsModal";
@@ -137,7 +138,7 @@ const Listings = () => {
     try {
       const { error } = await supabase.from("orders").insert({
         user_id: user.id,
-        service_type: "lead-listing",
+        service_type: "pay-as-you-go", // Changed from "lead-listing" to "pay-as-you-go" to match constraint
         package_size: selectedListing.lead_count,
         gumroad_link: selectedListing.redirect_url || "https://skrapper.gumroad.com/l/leadsmonthly",
         status: "pending",

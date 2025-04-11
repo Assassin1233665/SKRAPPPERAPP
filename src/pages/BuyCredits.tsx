@@ -1,4 +1,3 @@
-
 import React from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 const BuyCredits = () => {
   const { user, profile } = useAuth();
   
-  const handleBuyMonthlyPackage = () => {
+  const handleBuyStandardPackage = () => {
     window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank", "noopener,noreferrer");
   };
   
@@ -20,10 +19,6 @@ const BuyCredits = () => {
 
   const handleBuyPremiumPackage = () => {
     window.open("https://skrapper.gumroad.com/l/premium", "_blank", "noopener,noreferrer");
-  };
-
-  const handleBuyStandardPackage = () => {
-    window.open("https://skrapper.gumroad.com/l/standard", "_blank", "noopener,noreferrer");
   };
 
   const handleBuyCustomPackage = () => {
@@ -124,7 +119,7 @@ const BuyCredits = () => {
                 
                 <Button 
                   onClick={handleBuyStandardPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 py-6 text-lg"
+                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
                 >
                   <CreditCard className="mr-2" size={20} />
                   <span>Buy Subscription</span>
@@ -188,7 +183,7 @@ const BuyCredits = () => {
                 
                 <Button 
                   onClick={handleBuySubscription}
-                  className="w-full glowing-button py-6 text-lg"
+                  className="w-full bg-skrapper-accent hover:bg-skrapper-accentHover hover:shadow-[0_0_15px_rgba(138,43,226,0.8)] hover:scale-105 transition-all duration-300 py-6 text-lg"
                 >
                   <CreditCard className="mr-2" size={20} />
                   <span>Buy Subscription</span>
@@ -245,7 +240,7 @@ const BuyCredits = () => {
                 
                 <Button 
                   onClick={handleBuyPremiumPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 py-6 text-lg"
+                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
                 >
                   <CreditCard className="mr-2" size={20} />
                   <span>Buy Subscription</span>
@@ -291,7 +286,7 @@ const BuyCredits = () => {
                 
                 <Button 
                   onClick={handleBuyCustomPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 py-6 text-lg"
+                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
                 >
                   <CreditCard className="mr-2" size={20} />
                   <span>Contact Sales</span>
