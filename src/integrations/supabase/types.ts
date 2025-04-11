@@ -147,6 +147,54 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          created_at: string
+          description: string
+          display_order: number | null
+          featured: boolean | null
+          features: string[] | null
+          gumroad_link: string
+          id: string
+          is_custom: boolean | null
+          lead_credits: number
+          name: string
+          price: number
+          updated_at: string
+          validity_days: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          display_order?: number | null
+          featured?: boolean | null
+          features?: string[] | null
+          gumroad_link: string
+          id?: string
+          is_custom?: boolean | null
+          lead_credits: number
+          name: string
+          price: number
+          updated_at?: string
+          validity_days?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          display_order?: number | null
+          featured?: boolean | null
+          features?: string[] | null
+          gumroad_link?: string
+          id?: string
+          is_custom?: boolean | null
+          lead_credits?: number
+          name?: string
+          price?: number
+          updated_at?: string
+          validity_days?: number
+        }
+        Relationships: []
+      }
       tutorials: {
         Row: {
           category: string

@@ -1,28 +1,66 @@
-import React from "react";
+
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CreditCard, Infinity, Clock, Award, Star, Zap } from "lucide-react";
+import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+// Define the SubscriptionPlan type
+type SubscriptionPlan = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  lead_credits: number;
+  validity_days: number;
+  features: string[];
+  gumroad_link: string;
+  featured: boolean;
+  is_custom: boolean;
+  display_order: number;
+};
 
 const BuyCredits = () => {
   const { user, profile } = useAuth();
+  const { toast } = useToast();
+  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
-  const handleBuyStandardPackage = () => {
-    window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank", "noopener,noreferrer");
-  };
+  useEffect(() => {
+    const fetchSubscriptionPlans = async () => {
+      try {
+        setIsLoading(true);
+        const { data, error } = await supabase
+          .from('subscription_plans')
+          .select('*')
+          .order('display_order');
+        
+        if (error) {
+          throw error;
+        }
+        
+        setSubscriptionPlans(data || []);
+      } catch (error) {
+        console.error('Error fetching subscription plans:', error);
+        toast({
+          title: "Failed to load subscription plans",
+          description: "Please try refreshing the page.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchSubscriptionPlans();
+  }, [toast]);
   
-  const handleBuySubscription = () => {
-    window.open("https://skrapper.gumroad.com/l/monthly", "_blank", "noopener,noreferrer");
-  };
-
-  const handleBuyPremiumPackage = () => {
-    window.open("https://skrapper.gumroad.com/l/premium", "_blank", "noopener,noreferrer");
-  };
-
-  const handleBuyCustomPackage = () => {
-    window.open("https://skrapper.gumroad.com/l/custom", "_blank", "noopener,noreferrer");
+  const handleBuySubscription = (gumroadLink: string) => {
+    window.open(gumroadLink, "_blank", "noopener,noreferrer");
   };
   
   return (
@@ -79,221 +117,94 @@ const BuyCredits = () => {
         <div className="mt-8">
           <h2 className="text-xl font-semibold mb-4">Subscription Plans</h2>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Standard Plan */}
-            <Card className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Standard</CardTitle>
-                <CardDescription className="text-gray-300">
-                  For small teams and startups
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="space-y-6">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold">$500</span>
-                  <span className="text-gray-300">/month</span>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Infinity size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">700K Lead Credits</p>
-                      <p className="text-sm text-gray-400">Renews monthly</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Clock size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">30-Day Validity</p>
-                      <p className="text-sm text-gray-400">Credits expire after 30 days</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={handleBuyStandardPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
+          {isLoading ? (
+            <div className="flex justify-center items-center py-16">
+              <Loader2 className="h-12 w-12 animate-spin text-skrapper-accent" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {subscriptionPlans.map((plan) => (
+                <Card 
+                  key={plan.id}
+                  className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative"
                 >
-                  <CreditCard className="mr-2" size={20} />
-                  <span>Buy Subscription</span>
-                </Button>
-              </CardContent>
-            </Card>
-            
-            {/* Premium Plan */}
-            <Card className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-3">
-                <Badge className="bg-skrapper-accent hover:bg-skrapper-accent flex items-center gap-1 px-3 py-1">
-                  <Star size={14} className="fill-white" />
-                  <span>Best Value</span>
-                </Badge>
-              </div>
-              
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Premium</CardTitle>
-                <CardDescription className="text-gray-300">
-                  Most popular choice
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="space-y-6">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold">$750</span>
-                  <span className="text-gray-300">/month</span>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Infinity size={20} className="text-skrapper-accent" />
+                  {plan.featured && (
+                    <div className="absolute top-0 right-0 p-3">
+                      <Badge className="bg-skrapper-accent hover:bg-skrapper-accent flex items-center gap-1 px-3 py-1">
+                        <Star size={14} className="fill-white" />
+                        <span>Best Value</span>
+                      </Badge>
                     </div>
-                    <div>
-                      <p className="font-medium">1M Lead Credits</p>
-                      <p className="text-sm text-gray-400">Renews monthly</p>
-                    </div>
-                  </div>
+                  )}
                   
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Clock size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">30-Day Validity</p>
-                      <p className="text-sm text-gray-400">Credits expire after 30 days</p>
-                    </div>
-                  </div>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xl">{plan.name}</CardTitle>
+                    <CardDescription className="text-gray-300">
+                      {plan.description}
+                    </CardDescription>
+                  </CardHeader>
                   
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Award size={20} className="text-skrapper-accent" />
+                  <CardContent className="space-y-6">
+                    <div className="flex items-baseline gap-2">
+                      {plan.is_custom ? (
+                        <span className="text-3xl font-bold">Contact Us</span>
+                      ) : (
+                        <>
+                          <span className="text-3xl font-bold">${plan.price}</span>
+                          <span className="text-gray-300">/month</span>
+                        </>
+                      )}
                     </div>
-                    <div>
-                      <p className="font-medium">Premium Support</p>
-                      <p className="text-sm text-gray-400">Priority customer service</p>
+                    
+                    <div className="space-y-4">
+                      {plan.features.map((feature, index) => {
+                        const icon = 
+                          feature.includes("Lead Credits") ? Infinity : 
+                          feature.includes("Validity") ? Clock : 
+                          feature.includes("Support") ? Award : 
+                          feature.includes("Custom") ? Zap : Award;
+                        
+                        return (
+                          <div className="flex items-center gap-3" key={index}>
+                            <div className="bg-skrapper-accent/20 p-2 rounded-full">
+                              {React.createElement(icon, { size: 20, className: "text-skrapper-accent" })}
+                            </div>
+                            <div>
+                              <p className="font-medium">{feature}</p>
+                              <p className="text-sm text-gray-400">
+                                {feature.includes("Lead Credits") 
+                                  ? "Renews monthly" 
+                                  : feature.includes("Validity") 
+                                  ? "Credits expire after 30 days" 
+                                  : feature.includes("Support") && !feature.includes("Dedicated")
+                                  ? "Priority customer service"
+                                  : feature.includes("Dedicated")
+                                  ? "Personal account manager"
+                                  : feature.includes("Custom")
+                                  ? "Based on your needs"
+                                  : ""}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={handleBuySubscription}
-                  className="w-full bg-skrapper-accent hover:bg-skrapper-accentHover hover:shadow-[0_0_15px_rgba(138,43,226,0.8)] hover:scale-105 transition-all duration-300 py-6 text-lg"
-                >
-                  <CreditCard className="mr-2" size={20} />
-                  <span>Buy Subscription</span>
-                </Button>
-              </CardContent>
-            </Card>
-            
-            {/* Enterprise Plan */}
-            <Card className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative">              
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Enterprise</CardTitle>
-                <CardDescription className="text-gray-300">
-                  For larger businesses
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="space-y-6">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold">$1000</span>
-                  <span className="text-gray-300">/month</span>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Infinity size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">5M Lead Credits</p>
-                      <p className="text-sm text-gray-400">Renews monthly</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Clock size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">30-Day Validity</p>
-                      <p className="text-sm text-gray-400">Credits expire after 30 days</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Award size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Premium Support</p>
-                      <p className="text-sm text-gray-400">Priority customer service</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={handleBuyPremiumPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
-                >
-                  <CreditCard className="mr-2" size={20} />
-                  <span>Buy Subscription</span>
-                </Button>
-              </CardContent>
-            </Card>
-            
-            {/* Custom Plan */}
-            <Card className="bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative">              
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Custom</CardTitle>
-                <CardDescription className="text-gray-300">
-                  Tailored to your needs
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="space-y-6">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold">Contact Us</span>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Zap size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Custom Lead Volume</p>
-                      <p className="text-sm text-gray-400">Based on your needs</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <div className="bg-skrapper-accent/20 p-2 rounded-full">
-                      <Award size={20} className="text-skrapper-accent" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Dedicated Support</p>
-                      <p className="text-sm text-gray-400">Personal account manager</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={handleBuyCustomPackage}
-                  className="w-full border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10 hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg"
-                >
-                  <CreditCard className="mr-2" size={20} />
-                  <span>Contact Sales</span>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+                    
+                    <Button 
+                      onClick={() => handleBuySubscription(plan.gumroad_link)}
+                      className={`w-full ${plan.featured 
+                        ? "bg-skrapper-accent hover:bg-skrapper-accentHover" 
+                        : "border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10"} 
+                        hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg`}
+                    >
+                      <CreditCard className="mr-2" size={20} />
+                      <span>{plan.is_custom ? "Contact Sales" : "Buy Subscription"}</span>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
         
         {/* Benefits Section */}
