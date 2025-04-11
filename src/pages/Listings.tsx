@@ -139,25 +139,24 @@ const Listings = () => {
         user_id: user.id,
         service_type: "lead-listing",
         package_size: selectedListing.lead_count,
-        gumroad_link: selectedListing.redirect_url || "",
+        gumroad_link: selectedListing.redirect_url || "https://skrapper.gumroad.com/l/leadsmonthly",
         status: "pending",
         amount_paid: selectedListing.price
       });
       
       if (error) throw error;
       
-      toast({
-        title: "Redirecting to payment",
-        description: "You'll be redirected to complete your purchase.",
-      });
-      
-      if (selectedListing.redirect_url) {
+      if (selectedListing.redirect_url && selectedListing.redirect_url.trim() !== "") {
         window.open(selectedListing.redirect_url, "_blank", "noopener,noreferrer");
-      } else {
         toast({
-          title: "Missing redirect URL",
-          description: "The listing is missing a payment URL. Please contact support.",
-          variant: "destructive",
+          title: "Redirecting to payment",
+          description: "You'll be redirected to complete your purchase.",
+        });
+      } else {
+        window.open("https://skrapper.gumroad.com/l/leadsmonthly", "_blank", "noopener,noreferrer");
+        toast({
+          title: "Redirecting to payment",
+          description: "You'll be redirected to complete your purchase.",
         });
       }
     } catch (error) {

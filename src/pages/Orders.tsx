@@ -4,8 +4,8 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DownloadCloud, Clock, AlertCircle, CheckCircle2, Trash2, Package2 } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { DownloadCloud, Clock, AlertCircle, CheckCircle2, Package2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -26,7 +26,6 @@ type Order = {
 const Orders = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   
   // Fetch orders from Supabase
   const { data: orders = [], isLoading } = useQuery({
@@ -49,45 +48,6 @@ const Orders = () => {
     },
     enabled: !!user,
   });
-
-  // Delete order mutation
-  const deleteOrderMutation = useMutation({
-    mutationFn: async (orderId: string) => {
-      const { error } = await supabase
-        .from("orders")
-        .delete()
-        .eq("id", orderId)
-        .eq("user_id", user?.id);
-      
-      if (error) {
-        console.error("Delete error:", error);
-        throw new Error("Failed to delete order");
-      }
-      
-      return orderId;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      toast({
-        title: "Order deleted",
-        description: "The order has been successfully deleted.",
-      });
-    },
-    onError: (error) => {
-      console.error("Delete mutation error:", error);
-      toast({
-        title: "Error deleting order",
-        description: "Failed to delete the order. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleDeleteOrder = (orderId: string) => {
-    if (window.confirm("Are you sure you want to delete this order?")) {
-      deleteOrderMutation.mutate(orderId);
-    }
-  };
 
   const handlePaymentRedirect = (gumroadLink: string) => {
     window.open(gumroadLink, "_blank", "noopener,noreferrer");
@@ -249,18 +209,8 @@ const Orders = () => {
                         </span>
                       </div>
                       
-                      <div className="flex justify-between mt-4">
+                      <div className="flex justify-start mt-4">
                         {getOrderActionButton(order)}
-                        
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          onClick={() => handleDeleteOrder(order.id)}
-                          disabled={deleteOrderMutation.isPending}
-                          className="bg-red-600/80 hover:bg-red-600 transition-colors"
-                        >
-                          <Trash2 size={18} />
-                        </Button>
                       </div>
                     </CardContent>
                   </Card>
