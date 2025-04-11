@@ -53,7 +53,9 @@ const Auth = () => {
           <div className="flex items-center justify-center mb-2 relative">
             <div className="relative">
               <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse opacity-70"></div>
-              <Zap size={36} className="relative text-white" />
+              <div className="relative text-white text-3xl font-bold flex items-center justify-center">
+                <Zap size={36} className="text-white" />
+              </div>
             </div>
           </div>
           <h1 className="text-2xl font-bold text-white text-center">Skrapper</h1>

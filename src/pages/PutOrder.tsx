@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -139,33 +138,20 @@ const PutOrder = () => {
         window.open(pendingOrderData.redirectUrl, "_blank", "noopener,noreferrer");
         
       } else {
-        // Deduct credits immediately for credit-based orders
-        const { error: updateError } = await supabase.rpc('deduct_credits', {
-          p_user_id: user.id,
-          p_credit_amount: pendingOrderData.leadCount
-        });
-        
-        if (updateError) {
-          throw updateError;
-        }
-        
         // Create order in the database using credits
         const { error } = await supabase.from("orders").insert({
           user_id: user.id,
           service_type: "credit-based",
           package_size: pendingOrderData.leadCount,
           gumroad_link: MONTHLY_CREDITS_URL,
-          status: "processing" // Set to processing instead of pending
+          status: "pending"
         });
         
         if (error) throw error;
         
-        // Refresh user profile to get updated credit count
-        await refreshProfile();
-        
         toast({
           title: "Order placed successfully",
-          description: `Your order for ${pendingOrderData.leadCount.toLocaleString()} leads is now processing.`,
+          description: `Your order for ${pendingOrderData.leadCount.toLocaleString()} leads is now pending approval.`,
         });
       }
     } catch (error) {
