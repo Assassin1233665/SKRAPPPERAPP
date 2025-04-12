@@ -22,7 +22,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
-// Types
 type Order = {
   id: string;
   service_type: "pay-as-you-go" | "credit-based";
@@ -64,7 +63,6 @@ const Dashboard = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   
-  // Fetch orders from Supabase
   const { data: orders = [], isLoading: ordersLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
@@ -86,7 +84,6 @@ const Dashboard = () => {
     enabled: !!user,
   });
 
-  // Fetch subscription plans
   const { data: subscriptionPlans = [], isLoading: plansLoading } = useQuery({
     queryKey: ["subscription_plans"],
     queryFn: async () => {
@@ -104,7 +101,6 @@ const Dashboard = () => {
     },
   });
 
-  // Fetch pending subscription
   const { data: pendingSubscription = null, isLoading: pendingLoading } = useQuery({
     queryKey: ["pending_subscription"],
     queryFn: async () => {
@@ -137,7 +133,6 @@ const Dashboard = () => {
     enabled: !!user,
   });
   
-  // Format the credit expiry date if it exists
   const formatExpiryDate = (dateString?: string) => {
     if (!dateString) return "Not active";
     
@@ -150,20 +145,15 @@ const Dashboard = () => {
   };
 
   const handlePaymentRedirect = (gumroadLink?: string) => {
-    if (gumroadLink) {
-      toast({
-        title: "Payment Verification",
-        description: "Our team is verifying your payment. Your order will be processed soon.",
-        variant: "default"
-      });
-      
-      window.open(gumroadLink, "_blank", "noopener,noreferrer");
-    }
+    toast({
+      title: "Processing payment",
+      description: "Our team is currently reviewing your order. We'll update you once the payment is processed.",
+      variant: "default",
+    });
   };
 
-  // Admin only - activate subscription for testing
-  const isAdmin = user?.email === "admin@example.com"; // Replace with your admin check
-  
+  const isAdmin = user?.email === "admin@example.com";
+
   const openAdminModal = () => {
     setSelectedUserId(user?.id || null);
     setShowAdminModal(true);
@@ -187,7 +177,6 @@ const Dashboard = () => {
 
       if (error) throw error;
 
-      // Record in subscription history
       const selectedPlan = subscriptionPlans.find(plan => plan.id === selectedPlanId);
       const expiryDate = new Date();
       expiryDate.setDate(expiryDate.getDate() + (selectedPlan?.validity_days || 30));
@@ -203,7 +192,6 @@ const Dashboard = () => {
 
       if (historyError) throw historyError;
 
-      // If there's a pending subscription, update its status
       if (pendingSubscription) {
         const { error: updateError } = await supabase
           .from('subscription_history')
@@ -220,7 +208,6 @@ const Dashboard = () => {
         description: "Subscription activated successfully",
       });
 
-      // Refresh profile to get updated credits and subscription status
       await refreshProfile();
       setShowAdminModal(false);
     } catch (error: any) {
@@ -233,7 +220,6 @@ const Dashboard = () => {
     }
   };
 
-  // Reject a pending subscription (admin only)
   const rejectPendingSubscription = async () => {
     if (!pendingSubscription) return;
     
@@ -250,7 +236,6 @@ const Dashboard = () => {
         description: "The pending subscription has been rejected.",
       });
       
-      // Refresh data
       await refreshProfile();
     } catch (error: any) {
       console.error("Error rejecting subscription:", error);
@@ -284,7 +269,6 @@ const Dashboard = () => {
               <span>Buy Credits</span>
             </Button>
             
-            {/* Admin button - only for testing */}
             {isAdmin && (
               <Button 
                 variant="admin"
@@ -298,7 +282,6 @@ const Dashboard = () => {
           </div>
         </div>
         
-        {/* Pending Subscription Notice */}
         {pendingSubscription && (
           <Card className="dashboard-card bg-amber-900/30 border-amber-600/50">
             <CardHeader className="pb-2">
@@ -364,7 +347,6 @@ const Dashboard = () => {
           </Card>
         )}
         
-        {/* Subscription Status Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="dashboard-card col-span-1 md:col-span-2 overflow-hidden relative group">
             <div className="absolute -right-10 -top-10 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -414,7 +396,6 @@ const Dashboard = () => {
                 </div>
               </div>
               
-              {/* Subscription details - show only if active */}
               {profile?.subscription_active && (
                 <div className="mt-6 p-4 bg-purple-800/20 rounded-lg border border-purple-700/30">
                   <h3 className="text-lg font-medium mb-2">Subscription Details</h3>
@@ -477,7 +458,6 @@ const Dashboard = () => {
           </Card>
         </div>
         
-        {/* Recent Orders Section */}
         <div>
           <h2 className="text-2xl font-bold mb-5 flex items-center gap-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-300 via-indigo-300 to-purple-200">
             <Clock className="text-purple-400" size={20} />
@@ -574,6 +554,7 @@ const Dashboard = () => {
                         <Button
                           className="w-full mt-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
                           onClick={() => handlePaymentRedirect(order.gumroad_link)}
+                          variant="pending"
                         >
                           <AlertCircle size={18} />
                           <span>Pay Now</span>
@@ -627,7 +608,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Admin Modal - Only for testing purposes */}
       <Dialog open={showAdminModal} onOpenChange={setShowAdminModal}>
         <DialogContent className="sm:max-w-[425px] bg-skrapper-darkPurple text-white border-purple-800">
           <DialogHeader>
