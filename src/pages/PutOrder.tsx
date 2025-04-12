@@ -41,9 +41,9 @@ const packageOptions = [
   { value: "100k", label: "100,000 Leads", price: 399.99, redirectUrl: "https://skrapper.gumroad.com/l/100kleads" },
 ];
 
-// Credit-based plan redirect URL - Updated to the new URL
+// Credit-based plan redirect URL - Updated to the exact URL from the user's image
 const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
-const MONTHLY_SUBSCRIPTION_URL = "https://skrapper.gumroad.com/l/monthly";
+const MONTHLY_SUBSCRIPTION_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
 
 const PutOrder = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -55,6 +55,8 @@ const PutOrder = () => {
   const [customLeadCount, setCustomLeadCount] = useState<string>("");
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrderDetails, setPlacedOrderDetails] = useState<{ leadCount?: number, message?: string } | null>(null);
   
   // Data to pass to terms modal for order completion
   const [pendingOrderData, setPendingOrderData] = useState<any>(null);
@@ -63,6 +65,8 @@ const PutOrder = () => {
     setOrderType(type);
     setSelectedPackage("");
     setCustomLeadCount("");
+    setOrderPlaced(false);
+    setPlacedOrderDetails(null);
   };
   
   const initiateOrder = () => {
@@ -136,7 +140,12 @@ const PutOrder = () => {
         if (error) throw error;
         
         // Redirect to Gumroad for payment
-        window.open(pendingOrderData.redirectUrl, "_blank", "noopener,noreferrer");
+        window.open(MONTHLY_SUBSCRIPTION_URL, "_blank", "noopener,noreferrer");
+        
+        toast({
+          title: "Order placed successfully",
+          description: `Your order for ${pendingOrderData.package} is now pending approval.`,
+        });
         
       } else if (pendingOrderData.type === "credit") {
         // Create order in the database using credits
@@ -149,6 +158,12 @@ const PutOrder = () => {
         });
         
         if (error) throw error;
+        
+        setOrderPlaced(true);
+        setPlacedOrderDetails({
+          leadCount: pendingOrderData.leadCount,
+          message: `Your order for ${pendingOrderData.leadCount.toLocaleString()} leads is now pending approval.`
+        });
         
         toast({
           title: "Order placed successfully",
@@ -165,9 +180,31 @@ const PutOrder = () => {
     } finally {
       setIsSubmitting(false);
       setShowTermsModal(false);
-      setOrderType(null);
     }
   };
+  
+  // If order is placed, show success screen
+  if (orderPlaced && placedOrderDetails) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center space-y-6 max-w-md mx-auto mt-10 p-8 bg-skrapper-cardBg border border-[#2a2a4a] rounded-lg">
+          <div className="w-16 h-16 bg-green-500/20 flex items-center justify-center rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-center">Order placed successfully</h2>
+          <p className="text-gray-400 text-center">{placedOrderDetails.message}</p>
+          <Button className="w-full" onClick={() => navigate("/orders")}>
+            View My Orders
+          </Button>
+          <Button variant="outline" className="w-full" onClick={() => setOrderType(null)}>
+            Place Another Order
+          </Button>
+        </div>
+      </DashboardLayout>
+    );
+  }
   
   return (
     <DashboardLayout>
