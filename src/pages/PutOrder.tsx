@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -137,7 +138,7 @@ const PutOrder = () => {
         // Redirect to Gumroad for payment
         window.open(pendingOrderData.redirectUrl, "_blank", "noopener,noreferrer");
         
-      } else {
+      } else if (pendingOrderData.type === "credit") {
         // Create order in the database using credits
         const { error } = await supabase.from("orders").insert({
           user_id: user.id,
