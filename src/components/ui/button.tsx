@@ -20,6 +20,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground hover:scale-110",
         link: "text-primary underline-offset-4 hover:underline",
         admin: "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white hover:shadow-[0_0_20px_rgba(138,43,226,0.7)] hover:scale-110",
+        pending: "bg-amber-600 text-white hover:bg-amber-700 hover:shadow-[0_0_15px_rgba(245,158,11,0.7)] hover:scale-110",
       },
       size: {
         default: "h-10 px-4 py-2",

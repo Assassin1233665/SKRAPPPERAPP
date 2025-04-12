@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,8 @@ import {
   CreditCard,
   TrendingUp, 
   Zap,
-  Shield
+  Shield,
+  Loader2
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -46,6 +48,13 @@ type SubscriptionPlan = {
   featured: boolean;
   is_custom: boolean;
   display_order: number;
+};
+
+type PendingSubscription = {
+  id: string;
+  plan_id: string;
+  plan_name: string;
+  created_at: string;
 };
 
 const Dashboard = () => {
@@ -94,6 +103,39 @@ const Dashboard = () => {
       
       return data as SubscriptionPlan[];
     },
+  });
+
+  // Fetch pending subscription
+  const { data: pendingSubscription = null, isLoading: pendingLoading } = useQuery({
+    queryKey: ["pending_subscription"],
+    queryFn: async () => {
+      if (!user) return null;
+      
+      const { data, error } = await supabase
+        .from('subscription_history')
+        .select('*, subscription_plans(name)')
+        .eq('user_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      
+      if (error) {
+        console.error("Error fetching pending subscription:", error);
+        return null;
+      }
+      
+      if (data && data.length > 0) {
+        return {
+          id: data[0].id,
+          plan_id: data[0].plan_id,
+          plan_name: data[0].subscription_plans.name,
+          created_at: data[0].created_at
+        } as PendingSubscription;
+      }
+      
+      return null;
+    },
+    enabled: !!user,
   });
   
   // Format the credit expiry date if it exists
@@ -151,9 +193,22 @@ const Dashboard = () => {
           user_id: selectedUserId,
           plan_id: selectedPlanId,
           expires_at: expiryDate.toISOString(),
+          status: 'active'
         });
 
       if (historyError) throw historyError;
+
+      // If there's a pending subscription, update its status
+      if (pendingSubscription) {
+        const { error: updateError } = await supabase
+          .from('subscription_history')
+          .update({ status: 'active' })
+          .eq('id', pendingSubscription.id);
+          
+        if (updateError) {
+          console.error("Error updating pending subscription:", updateError);
+        }
+      }
 
       toast({
         title: "Success",
@@ -168,6 +223,35 @@ const Dashboard = () => {
       toast({
         title: "Error",
         description: error.message || "Could not activate subscription",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Reject a pending subscription (admin only)
+  const rejectPendingSubscription = async () => {
+    if (!pendingSubscription) return;
+    
+    try {
+      const { error } = await supabase
+        .from('subscription_history')
+        .update({ status: 'rejected' })
+        .eq('id', pendingSubscription.id);
+      
+      if (error) throw error;
+      
+      toast({
+        title: "Subscription rejected",
+        description: "The pending subscription has been rejected.",
+      });
+      
+      // Refresh data
+      await refreshProfile();
+    } catch (error: any) {
+      console.error("Error rejecting subscription:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Could not reject subscription",
         variant: "destructive",
       });
     }
@@ -208,6 +292,72 @@ const Dashboard = () => {
             )}
           </div>
         </div>
+        
+        {/* Pending Subscription Notice */}
+        {pendingSubscription && (
+          <Card className="dashboard-card bg-amber-900/30 border-amber-600/50">
+            <CardHeader className="pb-2">
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="text-xl text-amber-300 flex items-center gap-2">
+                    <AlertCircle className="text-amber-400" size={20} />
+                    <span>Pending Subscription</span>
+                  </CardTitle>
+                  <CardDescription className="text-amber-200/80">
+                    Your subscription payment is being verified
+                  </CardDescription>
+                </div>
+                <Badge variant="pending" className="px-3 py-1.5">
+                  <div className="flex items-center gap-1">
+                    <Clock size={14} />
+                    <span>Pending</span>
+                  </div>
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                  <p className="text-sm text-amber-200/80">Plan</p>
+                  <p className="font-medium text-amber-100">
+                    {pendingSubscription.plan_name}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-amber-200/80">Requested On</p>
+                  <p className="font-medium text-amber-100">
+                    {new Date(pendingSubscription.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-amber-200/80">Status</p>
+                  <p className="font-medium text-amber-100">
+                    Awaiting payment verification
+                  </p>
+                </div>
+              </div>
+              
+              {isAdmin && (
+                <div className="mt-4 flex justify-end gap-3">
+                  <Button 
+                    variant="destructive" 
+                    size="sm" 
+                    onClick={rejectPendingSubscription}
+                  >
+                    Reject
+                  </Button>
+                  <Button 
+                    variant="default" 
+                    size="sm" 
+                    onClick={openAdminModal}
+                  >
+                    Approve
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
         
         {/* Subscription Status Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -252,6 +402,7 @@ const Dashboard = () => {
                   <Button 
                     onClick={() => navigate("/buy-credits")}
                     className="mt-2 md:mt-0 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md hover:shadow-lg transition-all"
+                    disabled={!!pendingSubscription}
                   >
                     <span>Get More Credits</span>
                   </Button>
@@ -282,9 +433,7 @@ const Dashboard = () => {
                     <div>
                       <p className="text-sm text-purple-300/80">Renewal</p>
                       <p className="font-medium text-gray-300">
-                        {profile?.subscription_end ? 
-                          `Auto-renews on ${new Date(profile.subscription_end).toLocaleDateString()}` : 
-                          'Not scheduled'}
+                        No auto-renewal
                       </p>
                     </div>
                   </div>
