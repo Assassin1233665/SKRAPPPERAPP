@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
-// Define the SubscriptionPlan type
 type SubscriptionPlan = {
   id: string;
   name: string;
@@ -25,7 +23,6 @@ type SubscriptionPlan = {
   display_order: number;
 };
 
-// Define the pending subscription type
 type PendingSubscription = {
   id: string;
   plan_id: string;
@@ -114,7 +111,6 @@ const BuyCredits = () => {
       return;
     }
     
-    // Check if user already has an active subscription
     if (profile?.subscription_active) {
       toast({
         title: "Subscription already active",
@@ -124,7 +120,6 @@ const BuyCredits = () => {
       return;
     }
     
-    // Check if user already has a pending subscription
     if (pendingSubscription) {
       toast({
         title: "Pending subscription exists",
@@ -137,7 +132,6 @@ const BuyCredits = () => {
     setIsProcessing(true);
     
     try {
-      // Record the pending subscription
       const expiryDate = new Date();
       expiryDate.setDate(expiryDate.getDate() + plan.validity_days);
       
@@ -152,7 +146,6 @@ const BuyCredits = () => {
       
       if (error) throw error;
       
-      // Redirect to payment page
       window.open(plan.gumroad_link, "_blank", "noopener,noreferrer");
       
       toast({
@@ -160,7 +153,6 @@ const BuyCredits = () => {
         description: "Your subscription will be activated after payment confirmation.",
       });
       
-      // Refresh to show pending status
       await fetchPendingSubscription();
       
     } catch (error: any) {
@@ -175,7 +167,6 @@ const BuyCredits = () => {
     }
   };
   
-  // Helper function to fetch pending subscription
   const fetchPendingSubscription = async () => {
     if (!user) return;
     
@@ -206,7 +197,6 @@ const BuyCredits = () => {
     }
   };
   
-  // Format date
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -215,7 +205,6 @@ const BuyCredits = () => {
     });
   };
   
-  // If user already has an active subscription, redirect to dashboard
   if (profile?.subscription_active) {
     return (
       <DashboardLayout>
@@ -299,7 +288,6 @@ const BuyCredits = () => {
           </p>
         </div>
         
-        {/* Pending Subscription Notice */}
         {pendingSubscription && (
           <Card className="bg-amber-900/30 border-amber-600/50">
             <CardHeader className="pb-2">
@@ -310,7 +298,7 @@ const BuyCredits = () => {
                     Your subscription is being processed
                   </CardDescription>
                 </div>
-                <Badge variant="pending" className="px-3 py-1.5">
+                <Badge variant="outline" className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1.5 border-amber-500">
                   <div className="flex items-center gap-1">
                     <Clock size={14} />
                     <span>Pending</span>
@@ -351,7 +339,6 @@ const BuyCredits = () => {
           </Card>
         )}
         
-        {/* Credit Status */}
         <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
           <CardHeader className="pb-2">
             <CardTitle>Current Credit Balance</CardTitle>
@@ -387,7 +374,6 @@ const BuyCredits = () => {
           </CardContent>
         </Card>
         
-        {/* Subscription Plans */}
         <div className="mt-8">
           <h2 className="text-xl font-semibold mb-4">Subscription Plans</h2>
           
@@ -491,7 +477,6 @@ const BuyCredits = () => {
           )}
         </div>
         
-        {/* Benefits Section */}
         <div className="mt-8">
           <h2 className="text-xl font-semibold mb-4">Why Choose Credits?</h2>
           

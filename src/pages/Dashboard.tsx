@@ -522,7 +522,10 @@ const Dashboard = () => {
                             </div>
                           </Badge>
                         ) : order.status === "pending" && !order.payment_confirmed ? (
-                          <Badge variant="outline" className="bg-amber-600 hover:bg-amber-700 px-2 py-1 text-white border-amber-500">
+                          <Badge 
+                            variant="outline" 
+                            className="bg-amber-600 hover:bg-amber-700 px-2 py-1 text-white border-amber-500"
+                          >
                             <div className="flex items-center gap-1">
                               <Clock size={14} />
                               <span>Pending</span>
