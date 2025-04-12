@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -152,6 +151,12 @@ const Dashboard = () => {
 
   const handlePaymentRedirect = (gumroadLink?: string) => {
     if (gumroadLink) {
+      toast({
+        title: "Payment Verification",
+        description: "Our team is verifying your payment. Your order will be processed soon.",
+        variant: "default"
+      });
+      
       window.open(gumroadLink, "_blank", "noopener,noreferrer");
     }
   };
@@ -517,7 +522,7 @@ const Dashboard = () => {
                             </div>
                           </Badge>
                         ) : order.status === "pending" && !order.payment_confirmed ? (
-                          <Badge className="bg-amber-600 hover:bg-amber-700 px-2 py-1">
+                          <Badge variant="outline" className="bg-amber-600 hover:bg-amber-700 px-2 py-1 text-white border-amber-500">
                             <div className="flex items-center gap-1">
                               <Clock size={14} />
                               <span>Pending</span>
