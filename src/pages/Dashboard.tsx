@@ -312,7 +312,7 @@ const Dashboard = () => {
                     Your subscription payment is being verified
                   </CardDescription>
                 </div>
-                <Badge variant="pending" className="px-3 py-1.5">
+                <Badge variant="outline" className="bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-white border-amber-500">
                   <div className="flex items-center gap-1">
                     <Clock size={14} />
                     <span>Pending</span>
