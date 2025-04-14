@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -101,7 +100,6 @@ const BuyCredits = () => {
     fetchPendingSubscription();
   }, [toast, user, profile?.subscription_active]);
 
-  // If no data is available, use these hardcoded plans as fallback
   useEffect(() => {
     if (!isLoading && subscriptionPlans.length === 0) {
       setSubscriptionPlans([
