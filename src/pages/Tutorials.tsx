@@ -1,79 +1,31 @@
-
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, LockKeyhole, User, Store, Mail, BarChart } from "lucide-react";
+import { PlayCircle, User, Store } from "lucide-react";
 
-// Mock data for package-based tutorials
 const packageTutorials = [
   {
     id: "pkg-tutorial-1",
-    title: "Getting Started with Skrapper",
-    description: "Learn the basics of using our lead generation platform",
+    title: "Package-Based Tutorial",
+    description: "Complete guide to using our lead generation packages",
     videoId: "dQw4w9WgXcQ", // This would be replaced with actual YouTube embedID
-    duration: "4:30",
-    category: "Beginners",
-    icon: <User size={20} />
-  },
-  {
-    id: "pkg-tutorial-2",
-    title: "How to Order Custom Lead Lists",
-    description: "Step-by-step guide to ordering and customizing lead packages",
-    videoId: "dQw4w9WgXcQ", 
     duration: "8:15",
     category: "Packages",
     icon: <Store size={20} />
   },
-  {
-    id: "pkg-tutorial-3",
-    title: "Using Your Leads Effectively",
-    description: "Best practices for reaching out to your new leads",
-    videoId: "dQw4w9WgXcQ", 
-    duration: "12:45",
-    category: "Marketing",
-    icon: <Mail size={20} />
-  },
-  {
-    id: "pkg-tutorial-4",
-    title: "Analyzing Lead Conversion Rates",
-    description: "How to measure and optimize your lead conversion success",
-    videoId: "dQw4w9WgXcQ", 
-    duration: "9:20",
-    category: "Analytics",
-    icon: <BarChart size={20} />
-  },
 ];
 
-// Mock data for credit-based tutorials
 const creditTutorials = [
   {
     id: "credit-tutorial-1",
-    title: "Understanding the Credit System",
-    description: "Learn how credits work and how to get the most value",
+    title: "Credit-Based Tutorial",
+    description: "Learn how to use your credits effectively",
     videoId: "dQw4w9WgXcQ", 
     duration: "5:10",
-    category: "Beginners",
+    category: "Credits",
     icon: <User size={20} />
-  },
-  {
-    id: "credit-tutorial-2",
-    title: "Optimizing Credit Usage",
-    description: "Advanced strategies for maximizing your credit allocation",
-    videoId: "dQw4w9WgXcQ", 
-    duration: "11:30",
-    category: "Advanced",
-    icon: <BarChart size={20} />
-  },
-  {
-    id: "credit-tutorial-3",
-    title: "Bulk Orders with Credits",
-    description: "How to efficiently place and manage large credit-based orders",
-    videoId: "dQw4w9WgXcQ", 
-    duration: "7:25",
-    category: "Orders",
-    icon: <Store size={20} />
   },
 ];
 
@@ -163,13 +115,13 @@ const Tutorials = () => {
                 value="package"
                 className="flex-1 md:flex-initial data-[state=active]:bg-skrapper-accent data-[state=active]:text-white"
               >
-                Package-Based Tutorials
+                Package-Based Tutorial
               </TabsTrigger>
               <TabsTrigger 
                 value="credit"
                 className="flex-1 md:flex-initial data-[state=active]:bg-skrapper-accent data-[state=active]:text-white"
               >
-                Credit-Based Tutorials
+                Credit-Based Tutorial
               </TabsTrigger>
             </TabsList>
             
@@ -182,33 +134,6 @@ const Tutorials = () => {
             <TabsContent value="credit" className="mt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {creditTutorials.map(tutorial => renderVideoTutorial(tutorial))}
-                
-                {/* Premium Tutorial Placeholder */}
-                <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
-                  <div className="relative">
-                    <div className="aspect-video bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple rounded-t-lg flex items-center justify-center opacity-70">
-                      <LockKeyhole size={48} className="text-white" />
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Badge className="bg-yellow-600">Premium</Badge>
-                    </div>
-                  </div>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg">Advanced Credit Strategies</CardTitle>
-                    <CardDescription className="text-gray-400">
-                      Unlock premium tutorials with a subscription
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Badge 
-                      variant="outline" 
-                      className="bg-yellow-900/20 text-yellow-500 border-yellow-700/50 flex items-center gap-1 w-fit"
-                    >
-                      <BarChart size={20} />
-                      Advanced
-                    </Badge>
-                  </CardContent>
-                </Card>
               </div>
             </TabsContent>
           </Tabs>

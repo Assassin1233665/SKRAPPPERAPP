@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { 
@@ -10,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, CheckCircle2, AlertTriangle, Loader2, DollarSign } from "lucide-react";
+import { Clock, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -92,7 +91,7 @@ const Orders = () => {
           <Badge variant="outline" className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1.5 border-amber-500">
             <div className="flex items-center gap-1">
               <Clock size={14} />
-              <span>Pending</span>
+              <span>Order Pending</span>
             </div>
           </Badge>
         );
@@ -171,14 +170,12 @@ const Orders = () => {
                     </div>
                     
                     {order.status === 'pending' && (
-                      <Button 
-                        variant="pending"
-                        className="w-full" 
-                        onClick={() => handlePayNow(order)}
-                      >
-                        <DollarSign size={16} />
-                        Pay Now
-                      </Button>
+                      <div className="bg-amber-900/20 p-3 rounded-md border border-amber-700/30">
+                        <div className="flex items-center justify-center text-amber-400 text-sm">
+                          <Clock className="mr-2 h-4 w-4" />
+                          <span>Order Pending</span>
+                        </div>
+                      </div>
                     )}
                     
                     {order.status === 'completed' && order.completed_at && (
