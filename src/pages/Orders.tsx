@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { 
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { Clock, CheckCircle2, AlertTriangle, Loader2, DownloadCloud } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +25,8 @@ type Order = {
   created_at: string;
   completed_at?: string;
   gumroad_link?: string;
+  payment_confirmed: boolean;
+  spreadsheet_link?: string;
 };
 
 const Orders = () => {
@@ -75,41 +78,58 @@ const Orders = () => {
     });
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return (
-          <Badge className="bg-green-600 hover:bg-green-700 px-3 py-1.5">
-            <div className="flex items-center gap-1">
-              <CheckCircle2 size={14} />
-              <span>Completed</span>
-            </div>
-          </Badge>
-        );
-      case 'pending':
-        return (
-          <Badge variant="outline" className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1.5 border-amber-500">
-            <div className="flex items-center gap-1">
-              <Clock size={14} />
-              <span>Order Pending</span>
-            </div>
-          </Badge>
-        );
-      case 'failed':
-        return (
-          <Badge variant="destructive" className="px-3 py-1.5">
-            <div className="flex items-center gap-1">
-              <AlertTriangle size={14} />
-              <span>Failed</span>
-            </div>
-          </Badge>
-        );
-      default:
-        return (
-          <Badge variant="outline" className="px-3 py-1.5">
-            <span>{status}</span>
-          </Badge>
-        );
+  const getStatusBadge = (status: string, paymentConfirmed: boolean, completedAt?: string) => {
+    // If the order is marked as completed by admin/system
+    if (status === 'completed' || completedAt) {
+      return (
+        <Badge className="bg-green-600 hover:bg-green-700 px-3 py-1.5">
+          <div className="flex items-center gap-1">
+            <CheckCircle2 size={14} />
+            <span>Completed</span>
+          </div>
+        </Badge>
+      );
+    } 
+    // If payment is confirmed but order is not yet completed
+    else if (status === 'pending' && paymentConfirmed) {
+      return (
+        <Badge className="bg-blue-600 hover:bg-blue-700 px-3 py-1.5">
+          <div className="flex items-center gap-1">
+            <Clock size={14} />
+            <span>Processing</span>
+          </div>
+        </Badge>
+      );
+    }
+    // Order pending payment confirmation
+    else if (status === 'pending') {
+      return (
+        <Badge variant="outline" className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1.5 border-amber-500">
+          <div className="flex items-center gap-1">
+            <Clock size={14} />
+            <span>Order Pending</span>
+          </div>
+        </Badge>
+      );
+    }
+    // Failed order
+    else if (status === 'failed') {
+      return (
+        <Badge variant="destructive" className="px-3 py-1.5">
+          <div className="flex items-center gap-1">
+            <AlertTriangle size={14} />
+            <span>Failed</span>
+          </div>
+        </Badge>
+      );
+    }
+    // Default case
+    else {
+      return (
+        <Badge variant="outline" className="px-3 py-1.5">
+          <span>{status}</span>
+        </Badge>
+      );
     }
   };
 
@@ -159,7 +179,7 @@ const Orders = () => {
                         {order.service_type === "pay-as-you-go" ? "Package Order" : "Credit-Based Order"}
                       </CardDescription>
                     </div>
-                    {getStatusBadge(order.status)}
+                    {getStatusBadge(order.status, order.payment_confirmed, order.completed_at)}
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -169,7 +189,7 @@ const Orders = () => {
                       {formatDate(order.created_at)}
                     </div>
                     
-                    {order.status === 'pending' && (
+                    {order.status === 'pending' && !order.payment_confirmed && (
                       <div className="bg-amber-900/20 p-3 rounded-md border border-amber-700/30">
                         <div className="flex items-center justify-center text-amber-400 text-sm">
                           <Clock className="mr-2 h-4 w-4" />
@@ -178,13 +198,32 @@ const Orders = () => {
                       </div>
                     )}
                     
-                    {order.status === 'completed' && order.completed_at && (
+                    {order.payment_confirmed && !order.completed_at && (
+                      <div className="bg-blue-900/20 border border-blue-700/30 p-3 rounded-md">
+                        <div className="flex items-center text-blue-400 text-sm">
+                          <Clock className="mr-2 h-4 w-4" />
+                          <span>Processing your order</span>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {order.completed_at && (
                       <div className="bg-green-900/20 border border-green-700/30 p-3 rounded-md">
                         <div className="flex items-center text-green-400 text-sm">
                           <CheckCircle2 className="mr-2 h-4 w-4" />
                           Completed on {formatDate(order.completed_at)}
                         </div>
                       </div>
+                    )}
+                    
+                    {(order.status === 'completed' || order.completed_at) && order.spreadsheet_link && (
+                      <Button 
+                        className="w-full mt-2 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-600 text-white flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
+                        onClick={() => window.open(order.spreadsheet_link, "_blank", "noopener,noreferrer")}
+                      >
+                        <DownloadCloud size={18} />
+                        <span>Download CSV</span>
+                      </Button>
                     )}
                   </div>
                 </CardContent>
