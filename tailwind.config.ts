@@ -133,6 +133,14 @@ export default {
                     '50%': {
                         transform: 'translateY(-10px)'
                     }
+                },
+                'lightning-glow': {
+                    '0%, 100%': {
+                        filter: 'drop-shadow(0 0 8px rgba(255,255,255,0.8))'
+                    },
+                    '50%': {
+                        filter: 'drop-shadow(0 0 16px rgba(255,255,255,1))'
+                    }
                 }
 			},
 			animation: {
@@ -140,7 +148,8 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.3s ease-in-out',
 				'pulse-glow': 'pulse-glow 2s infinite',
-                'float': 'float 3s ease-in-out infinite'
+                'float': 'float 3s ease-in-out infinite',
+                'lightning-glow': 'lightning-glow 1.5s ease-in-out infinite'
 			},
 			boxShadow: {
 				'glow': '0 0 15px 2px rgba(138, 43, 226, 0.5)',

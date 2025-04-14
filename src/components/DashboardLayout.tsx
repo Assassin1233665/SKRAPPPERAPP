@@ -71,8 +71,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="flex items-center">
           <div className="flex items-center space-x-2">
             <div className="relative">
-              <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse opacity-70"></div>
-              <Zap size={28} className="relative text-white" />
+              <div className="absolute inset-0 bg-purple-500 blur-md animate-pulse-glow opacity-80"></div>
+              <div className="relative z-10 flex items-center justify-center">
+                <Zap size={28} className="text-white filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+              </div>
             </div>
             <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-indigo-300">Skrapper</span>
           </div>
@@ -97,8 +99,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="hidden md:flex items-center justify-start p-6 border-b border-purple-900/30">
           <div className="flex items-center space-x-3">
             <div className="relative">
-              <div className="absolute inset-0 bg-purple-500 rounded-full blur-md animate-pulse opacity-70"></div>
-              <Zap size={28} className="relative text-white" />
+              <div className="absolute inset-0 bg-purple-500 blur-md animate-pulse-glow opacity-80 rounded-full"></div>
+              <div className="relative z-10 flex items-center justify-center">
+                <Zap size={28} className="text-white filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+              </div>
             </div>
             <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-indigo-300">Skrapper</span>
           </div>

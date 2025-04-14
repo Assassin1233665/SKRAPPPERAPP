@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -99,6 +100,66 @@ const BuyCredits = () => {
     fetchSubscriptionPlans();
     fetchPendingSubscription();
   }, [toast, user, profile?.subscription_active]);
+
+  // If no data is available, use these hardcoded plans as fallback
+  useEffect(() => {
+    if (!isLoading && subscriptionPlans.length === 0) {
+      setSubscriptionPlans([
+        {
+          id: "1",
+          name: "1M Monthly Credits",
+          description: "Most popular choice",
+          price: 550,
+          lead_credits: 1000000,
+          validity_days: 30,
+          features: ["1M Lead Credits", "30-Day Validity", "Premium Support"],
+          gumroad_link: "https://skrapper.gumroad.com/l/1Mmonthly",
+          featured: true,
+          is_custom: false,
+          display_order: 1
+        },
+        {
+          id: "2",
+          name: "5M Monthly Credits",
+          description: "For larger businesses",
+          price: 1200,
+          lead_credits: 5000000,
+          validity_days: 30,
+          features: ["5M Lead Credits", "30-Day Validity", "Premium Support"],
+          gumroad_link: "https://skrapper.gumroad.com/l/5mmonthly",
+          featured: false,
+          is_custom: false,
+          display_order: 2
+        },
+        {
+          id: "3",
+          name: "8M Monthly Credits",
+          description: "Enterprise solution",
+          price: 1650,
+          lead_credits: 8000000,
+          validity_days: 30,
+          features: ["8M Lead Credits", "30-Day Validity", "Premium Support"],
+          gumroad_link: "https://skrapper.gumroad.com/l/8mmonthly",
+          featured: false,
+          is_custom: false,
+          display_order: 3
+        },
+        {
+          id: "4",
+          name: "Custom Plan",
+          description: "Tailored to your needs",
+          price: 0,
+          lead_credits: 0,
+          validity_days: 30,
+          features: ["Custom Lead Volume", "Dedicated Support"],
+          gumroad_link: "",
+          featured: false,
+          is_custom: true,
+          display_order: 4
+        }
+      ]);
+    }
+  }, [isLoading, subscriptionPlans]);
   
   const handleBuySubscription = async (plan: SubscriptionPlan) => {
     if (!user) {
@@ -386,7 +447,7 @@ const BuyCredits = () => {
               {subscriptionPlans.map((plan) => (
                 <Card 
                   key={plan.id}
-                  className={`bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative ${pendingSubscription ? 'opacity-60 pointer-events-none' : ''}`}
+                  className={`bg-gradient-to-br from-skrapper-darkPurple to-skrapper-lightPurple border-[#2a2a4a] overflow-hidden relative ${pendingSubscription ? 'opacity-60 pointer-events-none' : ''} flex flex-col`}
                 >
                   {plan.featured && (
                     <div className="absolute top-0 right-0 p-3">
@@ -404,7 +465,7 @@ const BuyCredits = () => {
                     </CardDescription>
                   </CardHeader>
                   
-                  <CardContent className="space-y-6">
+                  <CardContent className="space-y-6 flex-1">
                     <div className="flex items-baseline gap-2">
                       {plan.is_custom ? (
                         <span className="text-3xl font-bold">Contact Us</span>
@@ -416,7 +477,7 @@ const BuyCredits = () => {
                       )}
                     </div>
                     
-                    <div className="space-y-4">
+                    <div className="space-y-4 flex-1">
                       {plan.features.map((feature, index) => {
                         const icon = 
                           feature.includes("Lead Credits") ? Infinity : 
@@ -450,26 +511,29 @@ const BuyCredits = () => {
                       })}
                     </div>
                     
-                    <Button 
-                      onClick={() => handleBuySubscription(plan)}
-                      disabled={isProcessing || !!pendingSubscription}
-                      className={`w-full ${plan.featured 
-                        ? "bg-skrapper-accent hover:bg-skrapper-accentHover" 
-                        : "border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10"} 
-                        hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg`}
-                    >
-                      {isProcessing ? (
-                        <>
-                          <Loader2 className="mr-2 animate-spin" />
-                          <span>Processing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <CreditCard className="mr-2" size={20} />
-                          <span>{plan.is_custom ? "Contact Sales" : "Buy Subscription"}</span>
-                        </>
-                      )}
-                    </Button>
+                    <div className="mt-auto">
+                      <Button 
+                        onClick={() => handleBuySubscription(plan)}
+                        disabled={isProcessing || !!pendingSubscription}
+                        className={`w-full ${plan.featured 
+                          ? "bg-skrapper-accent hover:bg-skrapper-accentHover" 
+                          : "border-skrapper-accent text-skrapper-accent bg-transparent hover:bg-skrapper-accent/10"} 
+                          hover:shadow-[0_0_15px_rgba(138,43,226,0.6)] hover:scale-105 transition-all duration-300 py-6 text-lg`}
+                        variant={plan.featured ? "default" : "outline"}
+                      >
+                        {isProcessing ? (
+                          <>
+                            <Loader2 className="mr-2 animate-spin" />
+                            <span>Processing...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="mr-2" size={20} />
+                            <span>{plan.is_custom ? "Contact Sales" : "Buy Subscription"}</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
