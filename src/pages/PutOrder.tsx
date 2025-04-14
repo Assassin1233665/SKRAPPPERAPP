@@ -43,7 +43,6 @@ const packageOptions = [
 
 // Credit-based plan redirect URL - Updated to the exact URL from the user's image
 const MONTHLY_CREDITS_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
-const MONTHLY_SUBSCRIPTION_URL = "https://skrapper.gumroad.com/l/leadsmonthly";
 
 const PutOrder = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -140,7 +139,7 @@ const PutOrder = () => {
         if (error) throw error;
         
         // Redirect to Gumroad for payment
-        window.open(MONTHLY_SUBSCRIPTION_URL, "_blank", "noopener,noreferrer");
+        window.open(pendingOrderData.redirectUrl, "_blank", "noopener,noreferrer");
         
         toast({
           title: "Order placed successfully",
@@ -158,6 +157,9 @@ const PutOrder = () => {
         });
         
         if (error) throw error;
+        
+        // Open Gumroad in a new tab
+        window.open(MONTHLY_CREDITS_URL, "_blank", "noopener,noreferrer");
         
         setOrderPlaced(true);
         setPlacedOrderDetails({
