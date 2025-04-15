@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2, AlertCircle } from "lucide-react";
+import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2, AlertCircle, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -194,6 +195,13 @@ const BuyCredits = () => {
       const expiryDate = new Date();
       expiryDate.setDate(expiryDate.getDate() + plan.validity_days);
       
+      if (plan.is_custom) {
+        // For custom plans, open email client with support email
+        window.location.href = "mailto:support@skrapper.co?subject=Custom Subscription Plan Request&body=Hello, I'm interested in discussing a custom subscription plan for Skrapper.";
+        setIsProcessing(false);
+        return;
+      }
+      
       const { error } = await supabase
         .from('subscription_history')
         .insert({
@@ -203,8 +211,12 @@ const BuyCredits = () => {
           expires_at: expiryDate.toISOString()
         });
       
-      if (error) throw error;
+      if (error) {
+        console.error("Supabase insert error:", error);
+        throw error;
+      }
       
+      // Open Gumroad link in new tab
       window.open(plan.gumroad_link, "_blank", "noopener,noreferrer");
       
       toast({
@@ -526,8 +538,17 @@ const BuyCredits = () => {
                           </>
                         ) : (
                           <>
-                            <CreditCard className="mr-2" size={20} />
-                            <span>{plan.is_custom ? "Contact Sales" : "Buy Subscription"}</span>
+                            {plan.is_custom ? (
+                              <>
+                                <Mail className="mr-2" size={20} />
+                                <span>Contact Sales</span>
+                              </>
+                            ) : (
+                              <>
+                                <CreditCard className="mr-2" size={20} />
+                                <span>Buy Subscription</span>
+                              </>
+                            )}
                           </>
                         )}
                       </Button>
