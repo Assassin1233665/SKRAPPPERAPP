@@ -145,11 +145,11 @@ const BuyCredits = () => {
         {
           id: "4",
           name: "Custom Plan",
-          description: "Comedy option",
+          description: "Tailored to your needs",
           price: 0,
           lead_credits: 0,
           validity_days: 30,
-          features: ["Custom Lead Volume", "Dedicated Support", "Comedy Perks"],
+          features: ["Custom Lead Volume", "Dedicated Support"],
           gumroad_link: "",
           featured: false,
           is_custom: true,
