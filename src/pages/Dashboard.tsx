@@ -106,6 +106,15 @@ const Dashboard = () => {
     queryFn: async () => {
       if (!user) return null;
       
+      if (profile?.subscription_active) {
+        try {
+          await rejectPendingSubscription(user.id);
+        } catch (error) {
+          console.error("Error rejecting pending subscription:", error);
+        }
+        return null;
+      }
+      
       const { data, error } = await supabase
         .from('subscription_history')
         .select('*, subscription_plans(name)')

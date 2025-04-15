@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2, AlertCircle, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { supabase, createPendingSubscription } from "@/integrations/supabase/client";
+import { supabase, createPendingSubscription, rejectPendingSubscription } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -70,6 +70,12 @@ const BuyCredits = () => {
       if (!user) return;
       
       try {
+        if (profile?.subscription_active) {
+          await rejectPendingSubscription(user.id);
+          setPendingSubscription(null);
+          return;
+        }
+        
         const { data, error } = await supabase
           .from('subscription_history')
           .select('*, subscription_plans(name)')
@@ -211,7 +217,11 @@ const BuyCredits = () => {
         throw error;
       }
       
-      window.open(plan.gumroad_link, "_blank", "noopener,noreferrer");
+      const gumroadLink = plan.gumroad_link.startsWith('http') 
+        ? plan.gumroad_link 
+        : `https://${plan.gumroad_link}`;
+      
+      window.open(gumroadLink, "_blank", "noopener,noreferrer");
       
       toast({
         title: "Subscription initiated",

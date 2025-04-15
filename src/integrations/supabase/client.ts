@@ -25,3 +25,20 @@ export const createPendingSubscription = async (userId: string, planId: string, 
     return { data: null, error };
   }
 };
+
+// Check if a pending subscription exists and reject it if needed
+export const rejectPendingSubscription = async (userId: string) => {
+  try {
+    const { data, error } = await supabase
+      .from('subscription_history')
+      .update({ status: 'rejected' })
+      .eq('user_id', userId)
+      .eq('status', 'pending');
+    
+    if (error) throw error;
+    return { success: true, error: null };
+  } catch (error) {
+    console.error('Error rejecting pending subscription:', error);
+    return { success: false, error };
+  }
+};

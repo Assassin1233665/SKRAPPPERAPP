@@ -44,6 +44,13 @@ Deno.serve(async (req) => {
       }
     )
 
+    // Check if there are any existing pending subscriptions for this user and reject them
+    await supabaseAdmin
+      .from('subscription_history')
+      .update({ status: 'rejected' })
+      .eq('user_id', userId)
+      .eq('status', 'pending')
+
     // Insert the subscription record using admin privileges
     const { data, error } = await supabaseAdmin
       .from('subscription_history')

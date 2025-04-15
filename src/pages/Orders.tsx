@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { 
@@ -71,15 +70,22 @@ const Orders = () => {
   };
 
   const handlePayNow = (order: Order) => {
-    toast({
-      title: "Processing payment",
-      description: "Our team is currently reviewing your order. We'll update you once the payment is processed.",
-      variant: "default",
-    });
+    if (order.gumroad_link) {
+      const gumroadLink = order.gumroad_link.startsWith('http') 
+        ? order.gumroad_link 
+        : `https://${order.gumroad_link}`;
+      
+      window.open(gumroadLink, "_blank", "noopener,noreferrer");
+    } else {
+      toast({
+        title: "Processing payment",
+        description: "Our team is currently reviewing your order. We'll update you once the payment is processed.",
+        variant: "default",
+      });
+    }
   };
 
   const getStatusBadge = (status: string, paymentConfirmed: boolean, completedAt?: string) => {
-    // If the order is marked as completed by admin/system
     if (status === 'completed' || completedAt) {
       return (
         <Badge className="bg-green-600 hover:bg-green-700 px-3 py-1.5">
@@ -90,7 +96,6 @@ const Orders = () => {
         </Badge>
       );
     } 
-    // If payment is confirmed but order is not yet completed
     else if (status === 'pending' && paymentConfirmed) {
       return (
         <Badge className="bg-blue-600 hover:bg-blue-700 px-3 py-1.5">
@@ -101,7 +106,6 @@ const Orders = () => {
         </Badge>
       );
     }
-    // Order pending payment confirmation
     else if (status === 'pending') {
       return (
         <Badge variant="outline" className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1.5 border-amber-500">
@@ -112,7 +116,6 @@ const Orders = () => {
         </Badge>
       );
     }
-    // Failed order
     else if (status === 'failed') {
       return (
         <Badge variant="destructive" className="px-3 py-1.5">
@@ -123,7 +126,6 @@ const Orders = () => {
         </Badge>
       );
     }
-    // Default case
     else {
       return (
         <Badge variant="outline" className="px-3 py-1.5">
