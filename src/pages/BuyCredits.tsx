@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2, AlertCircle, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, createPendingSubscription } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -196,27 +195,22 @@ const BuyCredits = () => {
       expiryDate.setDate(expiryDate.getDate() + plan.validity_days);
       
       if (plan.is_custom) {
-        // For custom plans, open email client with support email
         window.location.href = "mailto:support@skrapper.co?subject=Custom Subscription Plan Request&body=Hello, I'm interested in discussing a custom subscription plan for Skrapper.";
         setIsProcessing(false);
         return;
       }
       
-      const { error } = await supabase
-        .from('subscription_history')
-        .insert({
-          user_id: user.id,
-          plan_id: plan.id,
-          status: 'pending',
-          expires_at: expiryDate.toISOString()
-        });
+      const { error } = await createPendingSubscription(
+        user.id,
+        plan.id,
+        expiryDate.toISOString()
+      );
       
       if (error) {
-        console.error("Supabase insert error:", error);
+        console.error("Edge function error:", error);
         throw error;
       }
       
-      // Open Gumroad link in new tab
       window.open(plan.gumroad_link, "_blank", "noopener,noreferrer");
       
       toast({
