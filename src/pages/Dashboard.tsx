@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -108,7 +109,7 @@ const Dashboard = () => {
       
       if (profile?.subscription_active) {
         try {
-          await rejectPendingSubscription(user.id);
+          await rejectPendingSubscription();
         } catch (error) {
           console.error("Error rejecting pending subscription:", error);
         }

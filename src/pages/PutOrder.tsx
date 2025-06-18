@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -58,16 +57,12 @@ const PutOrder = () => {
         .from('orders')
         .insert({
           user_id: user.id,
-          order_type: 'apollo_leads',
-          keywords: apolloForm.keywords,
-          location: apolloForm.location,
-          job_titles: apolloForm.jobTitles,
-          industries: apolloForm.industries,
-          company_size: apolloForm.companySize,
-          additional_filters: apolloForm.additionalFilters,
-          number_of_leads: apolloForm.numberOfLeads,
-          credits_used: apolloForm.numberOfLeads,
-          status: 'pending'
+          service_type: 'credit-based',
+          package_size: apolloForm.numberOfLeads,
+          status: 'pending',
+          payment_confirmed: true,
+          gumroad_link: '',
+          notes: `Apollo Leads Order - Keywords: ${apolloForm.keywords}, Location: ${apolloForm.location}, Job Titles: ${apolloForm.jobTitles}, Industries: ${apolloForm.industries}, Company Size: ${apolloForm.companySize}, Additional Filters: ${apolloForm.additionalFilters}`
         });
 
       if (error) throw error;
