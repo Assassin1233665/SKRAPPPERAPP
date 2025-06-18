@@ -1,4 +1,5 @@
 
+
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -9,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Database, Users, Building2, Briefcase, TrendingUp, Zap } from "lucide-react";
@@ -18,6 +20,7 @@ const PutOrder = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("apollo");
+  const [orderMethod, setOrderMethod] = useState<"credit" | "package">("credit");
   
   // Form states for Apollo
   const [apolloForm, setApolloForm] = useState({
@@ -29,6 +32,22 @@ const PutOrder = () => {
     additionalFilters: "",
     numberOfLeads: 100
   });
+
+  const [selectedPackage, setSelectedPackage] = useState("");
+
+  const packages = [
+    { leads: 1000, price: 3.99 },
+    { leads: 2000, price: 7.99 },
+    { leads: 3000, price: 11.99 },
+    { leads: 4000, price: 15.99 },
+    { leads: 5000, price: 19.99 },
+    { leads: 6000, price: 23.99 },
+    { leads: 7000, price: 27.99 },
+    { leads: 8000, price: 31.99 },
+    { leads: 9000, price: 35.99 },
+    { leads: 10000, price: 39.99 },
+    { leads: 15000, price: 59.99 }
+  ];
 
   const handleApolloSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,44 +61,81 @@ const PutOrder = () => {
       return;
     }
 
-    if (!profile?.credits || profile.credits < apolloForm.numberOfLeads) {
-      toast({
-        title: "Insufficient credits",
-        description: "You don't have enough credits to place this order.",
-        variant: "destructive",
-      });
-      return;
+    if (orderMethod === "credit") {
+      if (!profile?.credits || profile.credits < apolloForm.numberOfLeads) {
+        toast({
+          title: "Insufficient credits",
+          description: "You don't have enough credits to place this order.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else {
+      if (!selectedPackage) {
+        toast({
+          title: "Please select a package",
+          description: "You need to select a package to proceed.",
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     setLoading(true);
 
     try {
-      const { error } = await supabase
-        .from('orders')
-        .insert({
-          user_id: user.id,
-          service_type: 'apollo-leads',
-          package_size: apolloForm.numberOfLeads,
-          status: 'pending',
-          payment_confirmed: true,
-          gumroad_link: '',
-          notes: `Apollo Leads Order - Keywords: ${apolloForm.keywords}, Location: ${apolloForm.location}, Job Titles: ${apolloForm.jobTitles}, Industries: ${apolloForm.industries}, Company Size: ${apolloForm.companySize}, Additional Filters: ${apolloForm.additionalFilters}`
+      if (orderMethod === "credit") {
+        const { error } = await supabase
+          .from('orders')
+          .insert({
+            user_id: user.id,
+            service_type: 'apollo-leads',
+            package_size: apolloForm.numberOfLeads,
+            status: 'pending',
+            payment_confirmed: true,
+            gumroad_link: '',
+            notes: `Apollo Leads Order - Keywords: ${apolloForm.keywords}, Location: ${apolloForm.location}, Job Titles: ${apolloForm.jobTitles}, Industries: ${apolloForm.industries}, Company Size: ${apolloForm.companySize}, Additional Filters: ${apolloForm.additionalFilters}`
+          });
+
+        if (error) throw error;
+
+        // Deduct credits
+        const { error: creditError } = await supabase.rpc('deduct_credits', {
+          p_user_id: user.id,
+          p_credit_amount: apolloForm.numberOfLeads
         });
 
-      if (error) throw error;
+        if (creditError) throw creditError;
 
-      // Deduct credits
-      const { error: creditError } = await supabase.rpc('deduct_credits', {
-        p_user_id: user.id,
-        p_credit_amount: apolloForm.numberOfLeads
-      });
+        toast({
+          title: "Order placed successfully!",
+          description: "Your Apollo leads order has been submitted and is being processed.",
+        });
+      } else {
+        // Handle package-based order
+        const selectedPkg = packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage);
+        if (!selectedPkg) throw new Error("Invalid package selected");
 
-      if (creditError) throw creditError;
+        const { error } = await supabase
+          .from('orders')
+          .insert({
+            user_id: user.id,
+            service_type: 'apollo-leads-package',
+            package_size: selectedPkg.leads,
+            amount_paid: selectedPkg.price,
+            status: 'pending',
+            payment_confirmed: false,
+            gumroad_link: '',
+            notes: `Apollo Leads Package Order - ${selectedPkg.leads} leads for $${selectedPkg.price} - Keywords: ${apolloForm.keywords}, Location: ${apolloForm.location}, Job Titles: ${apolloForm.jobTitles}, Industries: ${apolloForm.industries}, Company Size: ${apolloForm.companySize}, Additional Filters: ${apolloForm.additionalFilters}`
+          });
 
-      toast({
-        title: "Order placed successfully!",
-        description: "Your Apollo leads order has been submitted and is being processed.",
-      });
+        if (error) throw error;
+
+        toast({
+          title: "Order placed successfully!",
+          description: "Your package order has been submitted. Please proceed to payment.",
+        });
+      }
 
       // Reset form
       setApolloForm({
@@ -91,6 +147,7 @@ const PutOrder = () => {
         additionalFilters: "",
         numberOfLeads: 100
       });
+      setSelectedPackage("");
 
     } catch (error: any) {
       toast({
@@ -196,7 +253,63 @@ const PutOrder = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {/* Order Method Selection */}
+                <div className="mb-6">
+                  <Label className="text-base font-semibold mb-4 block">Choose Order Method</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card 
+                      className={`cursor-pointer transition-all ${orderMethod === 'credit' ? 'border-purple-500 bg-purple-900/20' : 'border-gray-600'}`}
+                      onClick={() => setOrderMethod('credit')}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-4 h-4 rounded-full border-2 ${orderMethod === 'credit' ? 'bg-purple-500 border-purple-500' : 'border-gray-400'}`} />
+                          <div>
+                            <h3 className="font-semibold text-purple-300">Credit Based</h3>
+                            <p className="text-sm text-gray-400">Use your prepaid credits to get leads on demand</p>
+                            <p className="text-sm text-purple-300 mt-1">{profile?.credits?.toLocaleString() || 0} Credits Available</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card 
+                      className={`cursor-pointer transition-all ${orderMethod === 'package' ? 'border-purple-500 bg-purple-900/20' : 'border-gray-600'}`}
+                      onClick={() => setOrderMethod('package')}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-4 h-4 rounded-full border-2 ${orderMethod === 'package' ? 'bg-purple-500 border-purple-500' : 'border-gray-400'}`} />
+                          <div>
+                            <h3 className="font-semibold text-purple-300">Pay As You Go</h3>
+                            <p className="text-sm text-gray-400">Choose from a variety of packages with different lead counts</p>
+                            <p className="text-sm text-purple-300 mt-1">One-time payment</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
                 <form onSubmit={handleApolloSubmit} className="space-y-4">
+                  {orderMethod === 'package' && (
+                    <div className="mb-6">
+                      <Label htmlFor="package-select" className="text-base font-semibold mb-3 block">Choose Package</Label>
+                      <Select value={selectedPackage} onValueChange={setSelectedPackage}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select a package" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {packages.map((pkg) => (
+                            <SelectItem key={`${pkg.leads}-${pkg.price}`} value={`${pkg.leads}-${pkg.price}`}>
+                              {pkg.leads.toLocaleString()} Leads - ${pkg.price}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="keywords">Search Keywords *</Label>
@@ -250,18 +363,20 @@ const PutOrder = () => {
                         placeholder="e.g., 100-500, 1000+"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="numberOfLeads">Number of Leads</Label>
-                      <Input
-                        id="numberOfLeads"
-                        type="number"
-                        value={apolloForm.numberOfLeads}
-                        onChange={(e) => setApolloForm({...apolloForm, numberOfLeads: parseInt(e.target.value) || 100})}
-                        min="10"
-                        max="10000"
-                        required
-                      />
-                    </div>
+                    {orderMethod === 'credit' && (
+                      <div>
+                        <Label htmlFor="numberOfLeads">Number of Leads</Label>
+                        <Input
+                          id="numberOfLeads"
+                          type="number"
+                          value={apolloForm.numberOfLeads}
+                          onChange={(e) => setApolloForm({...apolloForm, numberOfLeads: parseInt(e.target.value) || 100})}
+                          min="10"
+                          max="10000"
+                          required
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -278,19 +393,33 @@ const PutOrder = () => {
                   <div className="flex items-center justify-between p-4 bg-purple-900/20 rounded-lg border border-purple-800/30">
                     <div>
                       <p className="font-medium">Order Summary</p>
-                      <p className="text-sm text-gray-300">
-                        {apolloForm.numberOfLeads} leads × 1 credit = {apolloForm.numberOfLeads} credits
-                      </p>
+                      {orderMethod === 'credit' ? (
+                        <p className="text-sm text-gray-300">
+                          {apolloForm.numberOfLeads} leads × 1 credit = {apolloForm.numberOfLeads} credits
+                        </p>
+                      ) : (
+                        <p className="text-sm text-gray-300">
+                          {selectedPackage ? 
+                            `${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.leads.toLocaleString()} leads for $${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.price}` 
+                            : 'Select a package'
+                          }
+                        </p>
+                      )}
                     </div>
                     <Badge variant="outline" className="text-purple-300 border-purple-400">
-                      Cost: {apolloForm.numberOfLeads} credits
+                      {orderMethod === 'credit' ? 
+                        `Cost: ${apolloForm.numberOfLeads} credits` : 
+                        selectedPackage ? 
+                          `Cost: $${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.price}` : 
+                          'Select package'
+                      }
                     </Badge>
                   </div>
 
                   <Button 
                     type="submit" 
                     className="w-full glowing-button" 
-                    disabled={loading || !profile?.credits || profile.credits < apolloForm.numberOfLeads}
+                    disabled={loading || (orderMethod === 'credit' && (!profile?.credits || profile.credits < apolloForm.numberOfLeads)) || (orderMethod === 'package' && !selectedPackage)}
                   >
                     {loading ? (
                       <>
@@ -300,7 +429,10 @@ const PutOrder = () => {
                     ) : (
                       <>
                         <Zap className="h-4 w-4 mr-2" />
-                        Place Order ({apolloForm.numberOfLeads} Credits)
+                        {orderMethod === 'credit' ? 
+                          `Place Order (${apolloForm.numberOfLeads} Credits)` : 
+                          'Place Order'
+                        }
                       </>
                     )}
                   </Button>
@@ -343,3 +475,4 @@ const PutOrder = () => {
 };
 
 export default PutOrder;
+
