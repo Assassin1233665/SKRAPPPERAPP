@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -57,7 +58,7 @@ const PutOrder = () => {
         .from('orders')
         .insert({
           user_id: user.id,
-          service_type: 'credit-based',
+          service_type: 'apollo-leads',
           package_size: apolloForm.numberOfLeads,
           status: 'pending',
           payment_confirmed: true,
