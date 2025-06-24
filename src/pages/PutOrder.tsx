@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -25,25 +24,23 @@ const PutOrder = () => {
   const [selectedPackage, setSelectedPackage] = useState("");
 
   const packageOptions = [
-    { value: "1000", label: "1,000 leads - $97", url: "https://skrapper.gumroad.com/l/1000leads" },
-    { value: "2000", label: "2,000 leads - $197", url: "https://skrapper.gumroad.com/l/2000leads" },
-    { value: "3000", label: "3,000 leads - $297", url: "https://skrapper.gumroad.com/l/3000leads" },
-    { value: "4000", label: "4,000 leads - $397", url: "https://skrapper.gumroad.com/l/4000leads" },
-    { value: "5000", label: "5,000 leads - $497", url: "https://skrapper.gumroad.com/l/5000leads" },
-    { value: "6000", label: "6,000 leads - $597", url: "https://skrapper.gumroad.com/l/6000leads" },
-    { value: "7000", label: "7,000 leads - $697", url: "https://skrapper.gumroad.com/l/7000leads" },
-    { value: "8000", label: "8,000 leads - $797", url: "https://skrapper.gumroad.com/l/8kleads" },
-    { value: "9000", label: "9,000 leads - $897", url: "https://skrapper.gumroad.com/l/9kleads" },
-    { value: "10000", label: "10,000 leads - $997", url: "https://skrapper.gumroad.com/l/10kleads" },
-    { value: "15000", label: "15,000 leads - $1,497", url: "https://skrapper.gumroad.com/l/15kleads" },
-    { value: "20000", label: "20,000 leads - $1,997", url: "https://skrapper.gumroad.com/l/20kleads" },
-    { value: "25000", label: "25,000 leads - $2,497", url: "https://skrapper.gumroad.com/l/25kleads" },
-    { value: "30000", label: "30,000 leads - $2,997", url: "https://skrapper.gumroad.com/l/30kleads" },
-    { value: "35000", label: "35,000 leads - $3,497", url: "https://skrapper.gumroad.com/l/35kleads" },
-    { value: "40000", label: "40,000 leads - $3,997", url: "https://skrapper.gumroad.com/l/40kleads" },
-    { value: "45000", label: "45,000 leads - $4,497", url: "https://skrapper.gumroad.com/l/45kleads" },
-    { value: "50000", label: "50,000 leads - $4,997", url: "https://skrapper.gumroad.com/l/50kleads" },
-    { value: "100000", label: "100,000 leads - $9,997", url: "https://skrapper.gumroad.com/l/100kleads" },
+    { value: "1000", label: "1,000 leads - $3.99", url: "https://skrapper.gumroad.com/l/1000leads" },
+    { value: "2000", label: "2,000 leads - $4.99", url: "https://skrapper.gumroad.com/l/2000leads" },
+    { value: "3000", label: "3,000 leads - $6", url: "https://skrapper.gumroad.com/l/3000leads" },
+    { value: "4000", label: "4,000 leads - $8", url: "https://skrapper.gumroad.com/l/4000leads" },
+    { value: "7000", label: "7,000 leads - $14", url: "https://skrapper.gumroad.com/l/7000leads" },
+    { value: "8000", label: "8,000 leads - $16", url: "https://skrapper.gumroad.com/l/8kleads" },
+    { value: "9000", label: "9,000 leads - $18", url: "https://skrapper.gumroad.com/l/9kleads" },
+    { value: "10000", label: "10,000 leads - $20", url: "https://skrapper.gumroad.com/l/10kleads" },
+    { value: "15000", label: "15,000 leads - $30", url: "https://skrapper.gumroad.com/l/15kleads" },
+    { value: "20000", label: "20,000 leads - $40", url: "https://skrapper.gumroad.com/l/20kleads" },
+    { value: "25000", label: "25,000 leads - $50", url: "https://skrapper.gumroad.com/l/25kleads" },
+    { value: "30000", label: "30,000 leads - $60", url: "https://skrapper.gumroad.com/l/30kleads" },
+    { value: "35000", label: "35,000 leads - $70", url: "https://skrapper.gumroad.com/l/35kleads" },
+    { value: "40000", label: "40,000 leads - $80", url: "https://skrapper.gumroad.com/l/40kleads" },
+    { value: "45000", label: "45,000 leads - $90", url: "https://skrapper.gumroad.com/l/45kleads" },
+    { value: "50000", label: "50,000 leads - $100", url: "https://skrapper.gumroad.com/l/50kleads" },
+    { value: "100000", label: "100,000 leads - $200", url: "https://skrapper.gumroad.com/l/100kleads" },
   ];
 
   const handleCreditOrderSubmit = async () => {
