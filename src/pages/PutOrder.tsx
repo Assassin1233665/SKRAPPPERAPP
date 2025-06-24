@@ -19,109 +19,8 @@ const PutOrder = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("apollo");
-  const [orderMethod, setOrderMethod] = useState<"credit" | "package">("credit");
   const [showCreditForm, setShowCreditForm] = useState(false);
   const [numberOfLeads, setNumberOfLeads] = useState(100);
-  
-  // Form states for Skrapper Database
-  const [skrapperForm, setSkrapperForm] = useState({
-    keywords: "",
-    location: "",
-    jobTitles: "",
-    industries: "",
-    companySize: "",
-    additionalFilters: "",
-    numberOfLeads: 100
-  });
-
-  const [selectedPackage, setSelectedPackage] = useState("");
-
-  const packages = [
-    { leads: 1000, price: 3.99 },
-    { leads: 2000, price: 7.99 },
-    { leads: 3000, price: 11.99 },
-    { leads: 4000, price: 15.99 },
-    { leads: 5000, price: 19.99 },
-    { leads: 6000, price: 23.99 },
-    { leads: 7000, price: 27.99 },
-    { leads: 8000, price: 31.99 },
-    { leads: 9000, price: 35.99 },
-    { leads: 10000, price: 39.99 },
-    { leads: 15000, price: 59.99 }
-  ];
-
-  const handleSkrapperSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!user) {
-      toast({
-        title: "Please log in",
-        description: "You need to be logged in to place an order.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!profile?.credits || profile.credits < skrapperForm.numberOfLeads) {
-      toast({
-        title: "Insufficient credits",
-        description: "You don't have enough credits to place this order.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { error } = await supabase
-        .from('orders')
-        .insert({
-          user_id: user.id,
-          service_type: 'skrapper-database',
-          package_size: skrapperForm.numberOfLeads,
-          status: 'pending',
-          payment_confirmed: true,
-          gumroad_link: '',
-          notes: `Skrapper Database Order - Keywords: ${skrapperForm.keywords}, Location: ${skrapperForm.location}, Job Titles: ${skrapperForm.jobTitles}, Industries: ${skrapperForm.industries}, Company Size: ${skrapperForm.companySize}, Additional Filters: ${skrapperForm.additionalFilters}`
-        });
-
-      if (error) throw error;
-
-      // Deduct credits
-      const { error: creditError } = await supabase.rpc('deduct_credits', {
-        p_user_id: user.id,
-        p_credit_amount: skrapperForm.numberOfLeads
-      });
-
-      if (creditError) throw creditError;
-
-      toast({
-        title: "Order placed successfully!",
-        description: "Your Skrapper Database order has been submitted and is being processed.",
-      });
-
-      // Reset form
-      setSkrapperForm({
-        keywords: "",
-        location: "",
-        jobTitles: "",
-        industries: "",
-        companySize: "",
-        additionalFilters: "",
-        numberOfLeads: 100
-      });
-
-    } catch (error: any) {
-      toast({
-        title: "Error placing order",
-        description: error.message || "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCreditOrderSubmit = async () => {
     if (!user) {
@@ -149,7 +48,7 @@ const PutOrder = () => {
         .from('orders')
         .insert({
           user_id: user.id,
-          service_type: 'apollo-leads-credit',
+          service_type: 'apollo-leads',
           package_size: numberOfLeads,
           status: 'pending',
           payment_confirmed: true,
@@ -249,10 +148,6 @@ const PutOrder = () => {
               <Users className="h-4 w-4 mr-2" />
               Apollo
             </TabsTrigger>
-            <TabsTrigger value="skrapper" className="data-[state=active]:bg-skrapper-accent">
-              <Database className="h-4 w-4 mr-2" />
-              Skrapper Database
-            </TabsTrigger>
             <TabsTrigger value="zoominfo" className="data-[state=active]:bg-skrapper-accent">
               <TrendingUp className="h-4 w-4 mr-2" />
               ZoomInfo
@@ -268,6 +163,10 @@ const PutOrder = () => {
             <TabsTrigger value="crunchbase" className="data-[state=active]:bg-skrapper-accent">
               <Database className="h-4 w-4 mr-2" />
               Crunchbase
+            </TabsTrigger>
+            <TabsTrigger value="skrapper" className="data-[state=active]:bg-skrapper-accent">
+              <Database className="h-4 w-4 mr-2" />
+              Skrapper Database
             </TabsTrigger>
           </TabsList>
 
@@ -288,12 +187,12 @@ const PutOrder = () => {
                     <Label className="text-base font-semibold mb-4 block">Choose Order Method</Label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <Card 
-                        className={`cursor-pointer transition-all ${orderMethod === 'credit' ? 'border-purple-500 bg-purple-900/20' : 'border-gray-600'}`}
-                        onClick={() => setOrderMethod('credit')}
+                        className="cursor-pointer transition-all border-purple-500 bg-purple-900/20"
+                        onClick={() => setShowCreditForm(true)}
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 ${orderMethod === 'credit' ? 'bg-purple-500 border-purple-500' : 'border-gray-400'}`} />
+                            <div className="w-4 h-4 rounded-full border-2 bg-purple-500 border-purple-500" />
                             <div>
                               <h3 className="font-semibold text-purple-300">Credit Based</h3>
                               <p className="text-sm text-gray-400">Use your prepaid credits to get leads on demand</p>
@@ -303,13 +202,20 @@ const PutOrder = () => {
                         </CardContent>
                       </Card>
 
-                      <Card 
-                        className={`cursor-pointer transition-all ${orderMethod === 'package' ? 'border-purple-500 bg-purple-900/20' : 'border-gray-600'}`}
-                        onClick={() => setOrderMethod('package')}
-                      >
-                        <CardContent className="p-4">
+                      <Card className="cursor-pointer transition-all border-gray-600 relative">
+                        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-10 rounded-xl flex items-center justify-center">
+                          <div className="text-center">
+                            <div className="relative">
+                              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 blur-lg animate-pulse opacity-80 rounded-lg"></div>
+                              <div className="relative z-10 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg">
+                                Coming Soon
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <CardContent className="p-4 opacity-30">
                           <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 ${orderMethod === 'package' ? 'bg-purple-500 border-purple-500' : 'border-gray-400'}`} />
+                            <div className="w-4 h-4 rounded-full border-2 border-gray-400" />
                             <div>
                               <h3 className="font-semibold text-purple-300">Pay As You Go</h3>
                               <p className="text-sm text-gray-400">Choose from a variety of packages with different lead counts</p>
@@ -321,68 +227,13 @@ const PutOrder = () => {
                     </div>
                   </div>
 
-                  {orderMethod === 'credit' ? (
-                    <Button 
-                      className="w-full glowing-button" 
-                      onClick={() => setShowCreditForm(true)}
-                    >
-                      <Zap className="h-4 w-4 mr-2" />
-                      Continue with Credits
-                    </Button>
-                  ) : (
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="package-select" className="text-base font-semibold mb-3 block">Choose Package</Label>
-                        <Select value={selectedPackage} onValueChange={setSelectedPackage}>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a package" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {packages.map((pkg) => (
-                              <SelectItem key={`${pkg.leads}-${pkg.price}`} value={`${pkg.leads}-${pkg.price}`}>
-                                {pkg.leads.toLocaleString()} Leads - ${pkg.price}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="flex items-center justify-between p-4 bg-purple-900/20 rounded-lg border border-purple-800/30">
-                        <div>
-                          <p className="font-medium">Order Summary</p>
-                          <p className="text-sm text-gray-300">
-                            {selectedPackage ? 
-                              `${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.leads.toLocaleString()} leads for $${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.price}` 
-                              : 'Select a package'
-                            }
-                          </p>
-                        </div>
-                        <Badge variant="outline" className="text-purple-300 border-purple-400">
-                          {selectedPackage ? 
-                            `Cost: $${packages.find(pkg => `${pkg.leads}-${pkg.price}` === selectedPackage)?.price}` : 
-                            'Select package'
-                          }
-                        </Badge>
-                      </div>
-
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-10 rounded-xl flex items-center justify-center">
-                          <div className="text-center">
-                            <div className="relative">
-                              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 blur-lg animate-pulse opacity-80 rounded-lg"></div>
-                              <div className="relative z-10 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 text-white px-6 py-3 rounded-lg font-bold text-xl shadow-lg">
-                                Coming Soon
-                              </div>
-                            </div>
-                            <p className="text-white/80 mt-3 font-medium">Package orders will be available soon!</p>
-                          </div>
-                        </div>
-                        <Button disabled className="w-full">
-                          Place Order
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+                  <Button 
+                    className="w-full glowing-button" 
+                    onClick={() => setShowCreditForm(true)}
+                  >
+                    <Zap className="h-4 w-4 mr-2" />
+                    Continue with Credits
+                  </Button>
                 </CardContent>
               </Card>
             ) : (
@@ -449,131 +300,6 @@ const PutOrder = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="skrapper" className="mt-6">
-            <Card className="dashboard-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Database className="h-5 w-5 text-skrapper-accent" />
-                  Skrapper Database
-                </CardTitle>
-                <CardDescription>
-                  Generate targeted leads using our comprehensive database
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSkrapperSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="keywords">Search Keywords *</Label>
-                      <Input
-                        id="keywords"
-                        value={skrapperForm.keywords}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, keywords: e.target.value})}
-                        placeholder="e.g., CEO, Marketing Director, Sales Manager"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="location">Location</Label>
-                      <Input
-                        id="location"
-                        value={skrapperForm.location}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, location: e.target.value})}
-                        placeholder="e.g., New York, USA"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="jobTitles">Job Titles</Label>
-                      <Input
-                        id="jobTitles"
-                        value={skrapperForm.jobTitles}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, jobTitles: e.target.value})}
-                        placeholder="e.g., Director, Manager, VP"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="industries">Industries</Label>
-                      <Input
-                        id="industries"
-                        value={skrapperForm.industries}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, industries: e.target.value})}
-                        placeholder="e.g., Technology, Healthcare, Finance"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="companySize">Company Size</Label>
-                      <Input
-                        id="companySize"
-                        value={skrapperForm.companySize}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, companySize: e.target.value})}
-                        placeholder="e.g., 100-500, 1000+"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="numberOfLeads">Number of Leads</Label>
-                      <Input
-                        id="numberOfLeads"
-                        type="number"
-                        value={skrapperForm.numberOfLeads}
-                        onChange={(e) => setSkrapperForm({...skrapperForm, numberOfLeads: parseInt(e.target.value) || 100})}
-                        min="10"
-                        max="10000"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="additionalFilters">Additional Filters</Label>
-                    <Textarea
-                      id="additionalFilters"
-                      value={skrapperForm.additionalFilters}
-                      onChange={(e) => setSkrapperForm({...skrapperForm, additionalFilters: e.target.value})}
-                      placeholder="Any specific requirements or filters you'd like to apply..."
-                      className="h-20"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-purple-900/20 rounded-lg border border-purple-800/30">
-                    <div>
-                      <p className="font-medium">Order Summary</p>
-                      <p className="text-sm text-gray-300">
-                        {skrapperForm.numberOfLeads} leads × 1 credit = {skrapperForm.numberOfLeads} credits
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="text-purple-300 border-purple-400">
-                      Cost: {skrapperForm.numberOfLeads} credits
-                    </Badge>
-                  </div>
-
-                  <Button 
-                    type="submit" 
-                    className="w-full glowing-button" 
-                    disabled={loading || (!profile?.credits || profile.credits < skrapperForm.numberOfLeads)}
-                  >
-                    {loading ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        Placing Order...
-                      </>
-                    ) : (
-                      <>
-                        <Zap className="h-4 w-4 mr-2" />
-                        Place Order ({skrapperForm.numberOfLeads} Credits)
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
           <TabsContent value="zoominfo" className="mt-6">
             <ComingSoonTab 
               title="ZoomInfo" 
@@ -599,6 +325,13 @@ const PutOrder = () => {
             <ComingSoonTab 
               title="Crunchbase" 
               description="Startup and company data intelligence platform coming soon!"
+            />
+          </TabsContent>
+
+          <TabsContent value="skrapper" className="mt-6">
+            <ComingSoonTab 
+              title="Skrapper Database" 
+              description="Our comprehensive lead database platform coming soon!"
             />
           </TabsContent>
         </Tabs>
