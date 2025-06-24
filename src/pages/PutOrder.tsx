@@ -20,7 +20,31 @@ const PutOrder = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("apollo");
   const [showCreditForm, setShowCreditForm] = useState(false);
+  const [showPackageForm, setShowPackageForm] = useState(false);
   const [numberOfLeads, setNumberOfLeads] = useState(100);
+  const [selectedPackage, setSelectedPackage] = useState("");
+
+  const packageOptions = [
+    { value: "1000", label: "1,000 leads - $97", url: "https://skrapper.gumroad.com/l/1000leads" },
+    { value: "2000", label: "2,000 leads - $197", url: "https://skrapper.gumroad.com/l/2000leads" },
+    { value: "3000", label: "3,000 leads - $297", url: "https://skrapper.gumroad.com/l/3000leads" },
+    { value: "4000", label: "4,000 leads - $397", url: "https://skrapper.gumroad.com/l/4000leads" },
+    { value: "5000", label: "5,000 leads - $497", url: "https://skrapper.gumroad.com/l/5000leads" },
+    { value: "6000", label: "6,000 leads - $597", url: "https://skrapper.gumroad.com/l/6000leads" },
+    { value: "7000", label: "7,000 leads - $697", url: "https://skrapper.gumroad.com/l/7000leads" },
+    { value: "8000", label: "8,000 leads - $797", url: "https://skrapper.gumroad.com/l/8kleads" },
+    { value: "9000", label: "9,000 leads - $897", url: "https://skrapper.gumroad.com/l/9kleads" },
+    { value: "10000", label: "10,000 leads - $997", url: "https://skrapper.gumroad.com/l/10kleads" },
+    { value: "15000", label: "15,000 leads - $1,497", url: "https://skrapper.gumroad.com/l/15kleads" },
+    { value: "20000", label: "20,000 leads - $1,997", url: "https://skrapper.gumroad.com/l/20kleads" },
+    { value: "25000", label: "25,000 leads - $2,497", url: "https://skrapper.gumroad.com/l/25kleads" },
+    { value: "30000", label: "30,000 leads - $2,997", url: "https://skrapper.gumroad.com/l/30kleads" },
+    { value: "35000", label: "35,000 leads - $3,497", url: "https://skrapper.gumroad.com/l/35kleads" },
+    { value: "40000", label: "40,000 leads - $3,997", url: "https://skrapper.gumroad.com/l/40kleads" },
+    { value: "45000", label: "45,000 leads - $4,497", url: "https://skrapper.gumroad.com/l/45kleads" },
+    { value: "50000", label: "50,000 leads - $4,997", url: "https://skrapper.gumroad.com/l/50kleads" },
+    { value: "100000", label: "100,000 leads - $9,997", url: "https://skrapper.gumroad.com/l/100kleads" },
+  ];
 
   const handleCreditOrderSubmit = async () => {
     if (!user) {
@@ -48,7 +72,7 @@ const PutOrder = () => {
         .from('orders')
         .insert({
           user_id: user.id,
-          service_type: 'apollo-leads',
+          service_type: 'apollo',
           package_size: numberOfLeads,
           status: 'pending',
           payment_confirmed: true,
@@ -82,6 +106,28 @@ const PutOrder = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePackageOrderSubmit = async () => {
+    if (!selectedPackage) {
+      toast({
+        title: "Please select a package",
+        description: "You need to select a package before proceeding.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const selectedOption = packageOptions.find(pkg => pkg.value === selectedPackage);
+    if (selectedOption) {
+      // Redirect to Gumroad
+      window.open(selectedOption.url, '_blank');
+      
+      toast({
+        title: "Redirecting to payment",
+        description: "You will be redirected to complete your purchase.",
+      });
     }
   };
 
@@ -171,7 +217,7 @@ const PutOrder = () => {
           </TabsList>
 
           <TabsContent value="apollo" className="mt-6">
-            {!showCreditForm ? (
+            {!showCreditForm && !showPackageForm ? (
               <Card className="dashboard-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -202,24 +248,17 @@ const PutOrder = () => {
                         </CardContent>
                       </Card>
 
-                      <Card className="cursor-pointer transition-all border-gray-600 relative">
-                        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-10 rounded-xl flex items-center justify-center">
-                          <div className="text-center">
-                            <div className="relative">
-                              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 blur-lg animate-pulse opacity-80 rounded-lg"></div>
-                              <div className="relative z-10 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg">
-                                Coming Soon
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <CardContent className="p-4 opacity-30">
+                      <Card 
+                        className="cursor-pointer transition-all border-green-500 bg-green-900/20"
+                        onClick={() => setShowPackageForm(true)}
+                      >
+                        <CardContent className="p-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-4 h-4 rounded-full border-2 border-gray-400" />
+                            <div className="w-4 h-4 rounded-full border-2 bg-green-500 border-green-500" />
                             <div>
-                              <h3 className="font-semibold text-purple-300">Pay As You Go</h3>
+                              <h3 className="font-semibold text-green-300">Pay As You Go</h3>
                               <p className="text-sm text-gray-400">Choose from a variety of packages with different lead counts</p>
-                              <p className="text-sm text-purple-300 mt-1">One-time payment</p>
+                              <p className="text-sm text-green-300 mt-1">One-time payment</p>
                             </div>
                           </div>
                         </CardContent>
@@ -227,16 +266,25 @@ const PutOrder = () => {
                     </div>
                   </div>
 
-                  <Button 
-                    className="w-full glowing-button" 
-                    onClick={() => setShowCreditForm(true)}
-                  >
-                    <Zap className="h-4 w-4 mr-2" />
-                    Continue with Credits
-                  </Button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button 
+                      className="w-full glowing-button" 
+                      onClick={() => setShowCreditForm(true)}
+                    >
+                      <Zap className="h-4 w-4 mr-2" />
+                      Continue with Credits
+                    </Button>
+                    <Button 
+                      className="w-full bg-green-600 hover:bg-green-700" 
+                      onClick={() => setShowPackageForm(true)}
+                    >
+                      <Database className="h-4 w-4 mr-2" />
+                      Choose Package
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
-            ) : (
+            ) : showCreditForm ? (
               <Card className="dashboard-card">
                 <CardHeader>
                   <div className="flex items-center gap-3">
@@ -294,6 +342,58 @@ const PutOrder = () => {
                     ) : (
                       'Place Order'
                     )}
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="dashboard-card">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setShowPackageForm(false)}
+                      className="p-1"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </Button>
+                    <div>
+                      <CardTitle>Package Based Order</CardTitle>
+                      <CardDescription>Choose from our pre-built packages</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <Label htmlFor="package-select" className="text-base font-semibold mb-3 block">Select Package</Label>
+                    <Select value={selectedPackage} onValueChange={setSelectedPackage}>
+                      <SelectTrigger className="text-lg p-4">
+                        <SelectValue placeholder="Choose a package" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {packageOptions.map((pkg) => (
+                          <SelectItem key={pkg.value} value={pkg.value}>
+                            {pkg.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 text-blue-400 mt-0.5 flex-shrink-0" />
+                    <p className="text-blue-200 text-sm">
+                      You will be redirected to Gumroad to complete your purchase securely.
+                    </p>
+                  </div>
+
+                  <Button 
+                    className="w-full bg-green-600 hover:bg-green-700 text-lg py-6" 
+                    onClick={handlePackageOrderSubmit}
+                    disabled={!selectedPackage}
+                  >
+                    <Database className="h-4 w-4 mr-2" />
+                    Proceed to Payment
                   </Button>
                 </CardContent>
               </Card>
