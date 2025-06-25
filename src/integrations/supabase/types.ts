@@ -22,6 +22,7 @@ export type Database = {
           name: string
           price: number
           redirect_url: string | null
+          sample_link: string | null
           tags: string[]
           updated_at: string
           verification_status: string
@@ -38,6 +39,7 @@ export type Database = {
           name: string
           price: number
           redirect_url?: string | null
+          sample_link?: string | null
           tags?: string[]
           updated_at?: string
           verification_status: string
@@ -54,6 +56,7 @@ export type Database = {
           name?: string
           price?: number
           redirect_url?: string | null
+          sample_link?: string | null
           tags?: string[]
           updated_at?: string
           verification_status?: string
@@ -70,6 +73,7 @@ export type Database = {
           notes: string | null
           package_size: number
           payment_confirmed: boolean
+          sample_link: string | null
           service_type: string
           spreadsheet_link: string | null
           status: string
@@ -85,6 +89,7 @@ export type Database = {
           notes?: string | null
           package_size: number
           payment_confirmed?: boolean
+          sample_link?: string | null
           service_type: string
           spreadsheet_link?: string | null
           status?: string
@@ -100,6 +105,7 @@ export type Database = {
           notes?: string | null
           package_size?: number
           payment_confirmed?: boolean
+          sample_link?: string | null
           service_type?: string
           spreadsheet_link?: string | null
           status?: string

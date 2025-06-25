@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import TermsAndConditionsModal from "@/components/TermsAndConditionsModal";
@@ -9,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Check, Download, FileText, Search, ShieldCheck, X, Loader2, Filter } from "lucide-react";
+import { Check, Download, FileText, Search, ShieldCheck, X, Loader2, Filter, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -181,29 +180,33 @@ const Listings = () => {
     setVerifiedOnly(false);
   };
   
+  const handleSampleView = (sampleLink: string) => {
+    window.open(sampleLink, "_blank", "noopener,noreferrer");
+  };
+  
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6 p-4 sm:p-0">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Pre-scraped Lead Listings</h1>
-            <p className="text-gray-400 mt-1">
+            <h1 className="text-xl sm:text-2xl font-bold">Pre-scraped Lead Listings</h1>
+            <p className="text-gray-400 mt-1 text-sm sm:text-base">
               Browse and purchase ready-to-download lead lists
             </p>
           </div>
           
           <Button 
             variant="outline" 
-            className="md:hidden flex items-center gap-2 border-gray-600"
+            className="md:hidden flex items-center gap-2 border-gray-600 text-sm"
             onClick={() => setShowFilters(!showFilters)}
           >
-            <Filter size={18} />
+            <Filter size={16} />
             {showFilters ? "Hide Filters" : "Show Filters"}
           </Button>
         </div>
         
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="hidden lg:block w-64 space-y-6 flex-shrink-0">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+          <div className="hidden lg:block w-64 space-y-4 sm:space-y-6 flex-shrink-0">
             <Card className="bg-skrapper-cardBg border-[#2a2a4a]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center justify-between">
@@ -417,22 +420,22 @@ const Listings = () => {
           )}
           
           <div className="flex-1">
-            <div className="relative mb-6">
+            <div className="relative mb-4 sm:mb-6">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input 
                 placeholder="Search listings by name, description, or tags..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 bg-skrapper-darkPurple border-[#2a2a4a]"
+                className="pl-9 bg-skrapper-darkPurple border-[#2a2a4a] text-sm sm:text-base"
               />
             </div>
             
             {isLoading ? (
               <div className="flex justify-center items-center h-64">
-                <Loader2 size={48} className="animate-spin text-skrapper-accent" />
+                <Loader2 size={36} className="sm:size-12 animate-spin text-skrapper-accent" />
               </div>
             ) : filteredListings.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                 {filteredListings.map(listing => (
                   <Card 
                     key={listing.id} 
@@ -440,42 +443,61 @@ const Listings = () => {
                     onClick={() => handleListingClick(listing)}
                   >
                     <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between">
-                        <CardTitle className="text-lg font-bold truncate" title={listing.name}>
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-base sm:text-lg font-bold truncate" title={listing.name}>
                           {listing.name}
                         </CardTitle>
                         {listing.verification_status === "verified" && (
-                          <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1">
-                            <ShieldCheck size={12} />
+                          <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1 text-xs flex-shrink-0">
+                            <ShieldCheck size={10} />
                             <span>Verified</span>
                           </Badge>
                         )}
                       </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                      <p className="text-gray-300">{listing.description}</p>
+                    <CardContent className="space-y-3 sm:space-y-4">
+                      <p className="text-gray-300 text-sm sm:text-base line-clamp-2">{listing.description}</p>
                       
                       <div className="flex items-center justify-between">
-                        <div className="text-2xl font-bold text-skrapper-accent">
+                        <div className="text-xl sm:text-2xl font-bold text-skrapper-accent">
                           ${listing.price.toFixed(2)}
                         </div>
-                        <div className="text-sm text-gray-400">
+                        <div className="text-xs sm:text-sm text-gray-400">
                           {listing.lead_count.toLocaleString()} leads
                         </div>
                       </div>
                       
                       {listing.tags && listing.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {listing.tags.map((tag: string) => (
+                        <div className="flex flex-wrap gap-1 sm:gap-2">
+                          {listing.tags.slice(0, 3).map((tag: string) => (
                             <Badge 
                               key={tag} 
                               variant="outline"
-                              className="border-gray-600"
+                              className="border-gray-600 text-xs"
                             >
                               {tag}
                             </Badge>
                           ))}
+                          {listing.tags.length > 3 && (
+                            <Badge variant="outline" className="border-gray-600 text-xs">
+                              +{listing.tags.length - 3} more
+                            </Badge>
+                          )}
                         </div>
+                      )}
+                      
+                      {listing.sample_link && (
+                        <Button 
+                          variant="outline"
+                          className="w-full text-xs sm:text-sm flex items-center justify-center gap-2 border-purple-600 text-purple-300 hover:bg-purple-900/20"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSampleView(listing.sample_link);
+                          }}
+                        >
+                          <Eye size={14} />
+                          <span>View Sample</span>
+                        </Button>
                       )}
                     </CardContent>
                     <CardFooter className="pt-2 pb-4">
@@ -487,15 +509,15 @@ const Listings = () => {
                 ))}
               </div>
             ) : (
-              <div className="bg-skrapper-cardBg border-[#2a2a4a] rounded-lg p-8 text-center">
+              <div className="bg-skrapper-cardBg border-[#2a2a4a] rounded-lg p-6 sm:p-8 text-center">
                 <div className="flex justify-center mb-4">
-                  <FileText size={48} className="text-gray-500" />
+                  <FileText size={36} className="sm:size-12 text-gray-500" />
                 </div>
-                <h3 className="text-lg font-medium mb-2">No listings found</h3>
-                <p className="text-gray-400 mb-4">
+                <h3 className="text-base sm:text-lg font-medium mb-2">No listings found</h3>
+                <p className="text-gray-400 mb-4 text-sm sm:text-base">
                   Try adjusting your filters or search terms to find what you're looking for.
                 </p>
-                <Button variant="outline" onClick={resetFilters} className="border-gray-600">
+                <Button variant="outline" onClick={resetFilters} className="border-gray-600 text-sm sm:text-base">
                   Reset Filters
                 </Button>
               </div>
@@ -506,23 +528,23 @@ const Listings = () => {
       
       {selectedListing && (
         <Dialog open={!!selectedListing} onOpenChange={() => setSelectedListing(null)}>
-          <DialogContent className="bg-skrapper-cardBg text-white border-[#2a2a4a] max-w-2xl">
+          <DialogContent className="bg-skrapper-cardBg text-white border-[#2a2a4a] max-w-2xl mx-4 sm:mx-auto">
             <DialogHeader>
-              <DialogTitle className="flex items-center justify-between">
-                <span className="text-xl">{selectedListing.name}</span>
+              <DialogTitle className="flex items-center justify-between text-lg sm:text-xl">
+                <span>{selectedListing.name}</span>
                 {selectedListing.verification_status === "verified" && (
-                  <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1">
-                    <ShieldCheck size={12} />
+                  <Badge className="bg-green-600 hover:bg-green-700 flex items-center gap-1 text-xs">
+                    <ShieldCheck size={10} />
                     <span>Verified</span>
                   </Badge>
                 )}
               </DialogTitle>
-              <DialogDescription className="text-gray-400">
+              <DialogDescription className="text-gray-400 text-sm sm:text-base">
                 {selectedListing.description}
               </DialogDescription>
             </DialogHeader>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium text-gray-400">Lead Count</h3>
@@ -572,10 +594,10 @@ const Listings = () => {
               </div>
             </div>
             
-            <div className="bg-skrapper-darkPurple p-4 rounded-md mt-4">
+            <div className="bg-skrapper-darkPurple p-3 sm:p-4 rounded-md mt-4">
               <div className="flex items-start gap-2 text-sm">
                 <div className="text-skrapper-accent mt-0.5">
-                  <Check size={16} />
+                  <Check size={14} />
                 </div>
                 <div>
                   <p>
@@ -586,27 +608,38 @@ const Listings = () => {
               </div>
             </div>
             
-            <DialogFooter className="mt-4">
+            {selectedListing.sample_link && (
+              <Button 
+                variant="outline"
+                className="w-full text-sm flex items-center justify-center gap-2 border-purple-600 text-purple-300 hover:bg-purple-900/20"
+                onClick={() => handleSampleView(selectedListing.sample_link)}
+              >
+                <Eye size={16} />
+                <span>View Sample</span>
+              </Button>
+            )}
+            
+            <DialogFooter className="mt-4 flex flex-col sm:flex-row gap-2 sm:gap-0">
               <Button 
                 variant="outline" 
                 onClick={() => setSelectedListing(null)}
-                className="border-gray-600"
+                className="border-gray-600 text-sm order-2 sm:order-1"
               >
                 Cancel
               </Button>
               <Button 
                 onClick={handlePurchase}
-                className="bg-skrapper-accent hover:bg-skrapper-accentHover flex items-center gap-2"
+                className="bg-skrapper-accent hover:bg-skrapper-accentHover flex items-center gap-2 text-sm order-1 sm:order-2"
                 disabled={isProcessing}
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" />
+                    <Loader2 size={16} className="animate-spin" />
                     <span>Processing...</span>
                   </>
                 ) : (
                   <>
-                    <Download size={18} />
+                    <Download size={16} />
                     <span>Purchase List</span>
                   </>
                 )}
