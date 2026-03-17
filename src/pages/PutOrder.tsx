@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { ordersApi } from "@/integrations/api/client";
 import { Database, Users, Building2, Briefcase, TrendingUp, Zap, ArrowLeft, AlertTriangle } from "lucide-react";
 
 const PutOrder = () => {
@@ -73,27 +73,13 @@ const PutOrder = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase
-        .from('orders')
-        .insert({
-          user_id: user.id,
-          service_type: 'apollo',
-          package_size: numberOfLeads,
-          status: 'pending',
-          payment_confirmed: true,
-          gumroad_link: '',
-          notes: `Apollo Credit Order - ${numberOfLeads} leads`
-        });
-
-      if (error) throw error;
-
-      // Deduct credits
-      const { error: creditError } = await supabase.rpc('deduct_credits', {
-        p_user_id: user.id,
-        p_credit_amount: numberOfLeads
+      await ordersApi.createCreditOrder({
+        package_size: numberOfLeads,
+        service_type: "apollo",
+        notes: `Apollo Credit Order - ${numberOfLeads} leads`,
       });
 
-      if (creditError) throw creditError;
+      await refreshProfile();
 
       toast({
         title: "Order placed successfully!",

@@ -1,73 +1,40 @@
-# Welcome to your Lovable project
+# skrapper_app
 
-## Project info
+`skrapper_app` is a React + Vite frontend with a Node.js/Express API server backed by MongoDB.
 
-**URL**: https://lovable.dev/projects/d5f2a90e-c563-4f4d-9dc7-1a45a6fea9fb
+## Stack
 
-## How can I edit this code?
+- Frontend: React, TypeScript, Vite, Tailwind, shadcn/ui
+- Backend: Express, Mongoose, JWT auth
+- Database: MongoDB (`skrapper_app`)
 
-There are several ways of editing your application.
+## Environment
 
-**Use Lovable**
+Create a `.env` file (already included in this workspace) with:
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/d5f2a90e-c563-4f4d-9dc7-1a45a6fea9fb) and start prompting.
+```env
+MONGODB_URI="mongodb+srv://..."
+JWT_SECRET="your-secret"
+MONGODB_DB_NAME="skrapper_app"
+PORT=5000
+CLIENT_ORIGIN="http://localhost:8080"
+VITE_API_PROXY_TARGET="http://localhost:5000"
+```
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+`npm run dev` starts both:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- Frontend: `http://localhost:8080`
+- API: `http://localhost:5000`
 
-**Use GitHub Codespaces**
+## Notes
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/d5f2a90e-c563-4f4d-9dc7-1a45a6fea9fb) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes it is!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- Legacy hosted backend integration has been removed.
+- API endpoints are available under `/api/*`.
+- Subscription activation endpoint is restricted to `admin@example.com` signed-in user.

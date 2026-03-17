@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, CheckCircle2, AlertTriangle, Loader2, DownloadCloud, FileText, Eye } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { ordersApi } from "@/integrations/api/client";
 import { useToast } from "@/hooks/use-toast";
 
 type Order = {
@@ -42,14 +42,7 @@ const Orders = () => {
       
       try {
         setIsLoading(true);
-        const { data, error } = await supabase
-          .from('orders')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false });
-        
-        if (error) throw error;
-        
+        const { orders: data } = await ordersApi.list();
         setOrders(data || []);
       } catch (error) {
         console.error('Error fetching orders:', error);

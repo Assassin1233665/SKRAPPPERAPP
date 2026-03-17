@@ -5,31 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Infinity, Clock, Award, Star, Zap, Loader2, AlertCircle, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { supabase, createPendingSubscription, rejectPendingSubscription } from "@/integrations/supabase/client";
+import { subscriptionsApi, type PendingSubscription, type SubscriptionPlan } from "@/integrations/api/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-
-type SubscriptionPlan = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  lead_credits: number;
-  validity_days: number;
-  features: string[];
-  gumroad_link: string;
-  featured: boolean;
-  is_custom: boolean;
-  display_order: number;
-};
-
-type PendingSubscription = {
-  id: string;
-  plan_id: string;
-  plan_name: string;
-  status: "pending" | "active" | "rejected";
-  created_at: string;
-};
 
 const BuyCredits = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -44,16 +22,8 @@ const BuyCredits = () => {
     const fetchSubscriptionPlans = async () => {
       try {
         setIsLoading(true);
-        const { data, error } = await supabase
-          .from('subscription_plans')
-          .select('*')
-          .order('display_order');
-        
-        if (error) {
-          throw error;
-        }
-        
-        setSubscriptionPlans(data || []);
+        const { plans } = await subscriptionsApi.plans();
+        setSubscriptionPlans(plans || []);
       } catch (error) {
         console.error('Error fetching subscription plans:', error);
         toast({
@@ -71,32 +41,13 @@ const BuyCredits = () => {
       
       try {
         if (profile?.subscription_active) {
-          await rejectPendingSubscription(user.id);
+          await subscriptionsApi.rejectPending();
           setPendingSubscription(null);
           return;
         }
-        
-        const { data, error } = await supabase
-          .from('subscription_history')
-          .select('*, subscription_plans(name)')
-          .eq('user_id', user.id)
-          .eq('status', 'pending')
-          .order('created_at', { ascending: false })
-          .limit(1);
-        
-        if (error) throw error;
-        
-        if (data && data.length > 0) {
-          setPendingSubscription({
-            id: data[0].id,
-            plan_id: data[0].plan_id,
-            plan_name: data[0].subscription_plans.name,
-            status: 'pending',
-            created_at: data[0].created_at
-          });
-        } else {
-          setPendingSubscription(null);
-        }
+
+        const { pending } = await subscriptionsApi.pending();
+        setPendingSubscription(pending);
       } catch (error) {
         console.error('Error fetching pending subscription:', error);
       }
@@ -205,17 +156,8 @@ const BuyCredits = () => {
         setIsProcessing(false);
         return;
       }
-      
-      const { error } = await createPendingSubscription(
-        user.id,
-        plan.id,
-        expiryDate.toISOString()
-      );
-      
-      if (error) {
-        console.error("Edge function error:", error);
-        throw error;
-      }
+
+      await subscriptionsApi.createPending(plan.id, expiryDate.toISOString());
       
       const gumroadLink = plan.gumroad_link.startsWith('http') 
         ? plan.gumroad_link 
@@ -246,27 +188,8 @@ const BuyCredits = () => {
     if (!user) return;
     
     try {
-      const { data, error } = await supabase
-        .from('subscription_history')
-        .select('*, subscription_plans(name)')
-        .eq('user_id', user.id)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-        .limit(1);
-      
-      if (error) throw error;
-      
-      if (data && data.length > 0) {
-        setPendingSubscription({
-          id: data[0].id,
-          plan_id: data[0].plan_id,
-          plan_name: data[0].subscription_plans.name,
-          status: 'pending',
-          created_at: data[0].created_at
-        });
-      } else {
-        setPendingSubscription(null);
-      }
+      const { pending } = await subscriptionsApi.pending();
+      setPendingSubscription(pending);
     } catch (error) {
       console.error('Error fetching pending subscription:', error);
     }

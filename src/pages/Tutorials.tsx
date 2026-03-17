@@ -104,7 +104,7 @@ const Tutorials = () => {
             
             <div className="p-4 bg-yellow-900/20 border border-yellow-700/50 rounded-md">
               <p className="text-yellow-300 text-sm">
-                This is a placeholder. In the actual implementation, when connected to Supabase, 
+                This is a placeholder. In the actual implementation, 
                 tutorial videos would be dynamically loaded from the database.
               </p>
             </div>

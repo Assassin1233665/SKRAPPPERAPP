@@ -19,42 +19,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { ordersApi, subscriptionsApi, type Order, type PendingSubscription, type SubscriptionPlan } from "@/integrations/api/client";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-
-type Order = {
-  id: string;
-  service_type: "pay-as-you-go" | "credit-based";
-  package_size: number;
-  created_at: string;
-  status: "pending" | "processing" | "completed" | "rejected";
-  payment_confirmed: boolean;
-  spreadsheet_link?: string;
-  amount_paid?: number;
-  gumroad_link?: string;
-};
-
-type SubscriptionPlan = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  lead_credits: number;
-  validity_days: number;
-  features: string[];
-  gumroad_link: string;
-  featured: boolean;
-  is_custom: boolean;
-  display_order: number;
-};
-
-type PendingSubscription = {
-  id: string;
-  plan_id: string;
-  plan_name: string;
-  created_at: string;
-};
 
 const Dashboard = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -68,19 +35,9 @@ const Dashboard = () => {
     queryKey: ["orders"],
     queryFn: async () => {
       if (!user) return [];
-      
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-      
-      if (error) {
-        console.error("Error fetching orders:", error);
-        return [];
-      }
-      
-      return data as Order[];
+
+      const { orders } = await ordersApi.list();
+      return orders as Order[];
     },
     enabled: !!user,
   });
@@ -88,17 +45,8 @@ const Dashboard = () => {
   const { data: subscriptionPlans = [], isLoading: plansLoading } = useQuery({
     queryKey: ["subscription_plans"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("subscription_plans")
-        .select("*")
-        .order("display_order");
-      
-      if (error) {
-        console.error("Error fetching subscription plans:", error);
-        return [];
-      }
-      
-      return data as SubscriptionPlan[];
+      const { plans } = await subscriptionsApi.plans();
+      return plans as SubscriptionPlan[];
     },
   });
 
@@ -106,39 +54,18 @@ const Dashboard = () => {
     queryKey: ["pending_subscription"],
     queryFn: async () => {
       if (!user) return null;
-      
+
       if (profile?.subscription_active) {
         try {
-          await rejectPendingSubscription();
+          await subscriptionsApi.rejectPending();
         } catch (error) {
           console.error("Error rejecting pending subscription:", error);
         }
         return null;
       }
-      
-      const { data, error } = await supabase
-        .from('subscription_history')
-        .select('*, subscription_plans(name)')
-        .eq('user_id', user.id)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-        .limit(1);
-      
-      if (error) {
-        console.error("Error fetching pending subscription:", error);
-        return null;
-      }
-      
-      if (data && data.length > 0) {
-        return {
-          id: data[0].id,
-          plan_id: data[0].plan_id,
-          plan_name: data[0].subscription_plans.name,
-          created_at: data[0].created_at
-        } as PendingSubscription;
-      }
-      
-      return null;
+
+      const { pending } = await subscriptionsApi.pending();
+      return pending as PendingSubscription | null;
     },
     enabled: !!user,
   });
@@ -180,38 +107,10 @@ const Dashboard = () => {
     }
 
     try {
-      const { error } = await supabase.rpc('activate_user_subscription', {
-        p_user_id: selectedUserId,
-        p_plan_id: selectedPlanId
+      await subscriptionsApi.activate({
+        user_id: selectedUserId,
+        plan_id: selectedPlanId,
       });
-
-      if (error) throw error;
-
-      const selectedPlan = subscriptionPlans.find(plan => plan.id === selectedPlanId);
-      const expiryDate = new Date();
-      expiryDate.setDate(expiryDate.getDate() + (selectedPlan?.validity_days || 30));
-
-      const { error: historyError } = await supabase
-        .from('subscription_history')
-        .insert({
-          user_id: selectedUserId,
-          plan_id: selectedPlanId,
-          expires_at: expiryDate.toISOString(),
-          status: 'active'
-        });
-
-      if (historyError) throw historyError;
-
-      if (pendingSubscription) {
-        const { error: updateError } = await supabase
-          .from('subscription_history')
-          .update({ status: 'active' })
-          .eq('id', pendingSubscription.id);
-          
-        if (updateError) {
-          console.error("Error updating pending subscription:", updateError);
-        }
-      }
 
       toast({
         title: "Success",
@@ -234,12 +133,7 @@ const Dashboard = () => {
     if (!pendingSubscription) return;
     
     try {
-      const { error } = await supabase
-        .from('subscription_history')
-        .update({ status: 'rejected' })
-        .eq('id', pendingSubscription.id);
-      
-      if (error) throw error;
+      await subscriptionsApi.rejectPending(pendingSubscription.id);
       
       toast({
         title: "Subscription rejected",

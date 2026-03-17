@@ -10,11 +10,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Check, Download, FileText, Search, ShieldCheck, X, Loader2, Filter, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { listingsApi, ordersApi } from "@/integrations/api/client";
 import { useAuth } from "@/context/AuthContext";
 
 const Listings = () => {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
@@ -37,13 +37,8 @@ const Listings = () => {
     const fetchListings = async () => {
       setIsLoading(true);
       try {
-        const { data, error } = await supabase
-          .from("lead_listings")
-          .select("*")
-          .order("featured", { ascending: false });
-        
-        if (error) throw error;
-        
+        const { listings: data } = await listingsApi.list();
+
         setListings(data || []);
         
         if (data && data.length > 0) {
@@ -135,16 +130,14 @@ const Listings = () => {
     setTermsModalOpen(false);
     
     try {
-      const { error } = await supabase.from("orders").insert({
-        user_id: user.id,
+      await ordersApi.create({
         service_type: "pay-as-you-go", // Changed from "lead-listing" to "pay-as-you-go" to match constraint
         package_size: selectedListing.lead_count,
         gumroad_link: selectedListing.redirect_url || "https://skrapper.gumroad.com/l/leadsmonthly",
         status: "pending",
-        amount_paid: selectedListing.price
+        amount_paid: selectedListing.price,
+        payment_confirmed: false,
       });
-      
-      if (error) throw error;
       
       if (selectedListing.redirect_url && selectedListing.redirect_url.trim() !== "") {
         window.open(selectedListing.redirect_url, "_blank", "noopener,noreferrer");

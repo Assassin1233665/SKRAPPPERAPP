@@ -1,23 +1,17 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { Session, User } from "@supabase/supabase-js";
-
-// Define types
-type Profile = {
-  id: string;
-  credits: number;
-  credits_expiry?: string;
-  subscription_active: boolean;
-  subscription_start?: string;
-  subscription_end?: string;
-  terms_accepted: boolean;
-  terms_accepted_date?: string;
-};
+import {
+  authApi,
+  profileApi,
+  setStoredToken,
+  getStoredToken,
+  type AppUser,
+  type Profile,
+} from "@/integrations/api/client";
 
 type AuthContextType = {
-  user: User | null;
+  user: AppUser | null;
   profile: Profile | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
@@ -32,98 +26,51 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Create the provider component
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  // Function to fetch user profile data from Supabase
-  const fetchProfile = async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (error) {
-        console.error('Error fetching profile:', error);
-        return null;
-      }
-
-      return data;
-    } catch (error) {
-      console.error('Error in fetchProfile:', error);
-      return null;
-    }
-  };
-
-  // Refresh user profile data
   const refreshProfile = async () => {
-    if (user) {
-      const profileData = await fetchProfile(user.id);
-      if (profileData) {
-        setProfile(profileData);
-      }
+    try {
+      const result = await profileApi.me();
+      setProfile(result.profile);
+    } catch (error) {
+      console.error("Error refreshing profile:", error);
     }
   };
 
   useEffect(() => {
-    // Set up auth state change listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, newSession) => {
-        setSession(newSession);
-        setUser(newSession?.user ?? null);
-
-        if (newSession?.user) {
-          // Fetch user profile when session changes
-          // Use setTimeout to prevent potential deadlocks with Supabase auth
-          setTimeout(async () => {
-            const profileData = await fetchProfile(newSession.user.id);
-            setProfile(profileData);
-            setIsLoading(false);
-          }, 0);
-        } else {
-          setProfile(null);
+    const initializeAuth = async () => {
+      try {
+        const token = getStoredToken();
+        if (!token) {
           setIsLoading(false);
+          return;
         }
-      }
-    );
 
-    // Check for existing session on page load
-    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
-
-      if (currentSession?.user) {
-        fetchProfile(currentSession.user.id).then(profileData => {
-          setProfile(profileData);
-          setIsLoading(false);
-        });
-      } else {
+        const result = await authApi.me();
+        setUser(result.user);
+        setProfile(result.profile);
+      } catch {
+        setStoredToken(null);
+        setUser(null);
+        setProfile(null);
+      } finally {
         setIsLoading(false);
       }
-    });
-
-    // Cleanup subscription on unmount
-    return () => {
-      subscription.unsubscribe();
     };
+
+    initializeAuth();
   }, []);
 
-  // Auth functions
   const signIn = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        throw error;
-      }
+      const result = await authApi.signIn(email, password);
+      setStoredToken(result.token);
+      setUser(result.user);
+      setProfile(result.profile);
 
       toast({
         title: "Signed in successfully",
@@ -145,18 +92,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUp = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-      });
-
-      if (error) {
-        throw error;
-      }
+      const result = await authApi.signUp(email, password);
+      setStoredToken(result.token);
+      setUser(result.user);
+      setProfile(result.profile);
 
       toast({
         title: "Account created successfully",
-        description: "Please check your email to confirm your account.",
+        description: "Your Skrapper account is ready.",
       });
     } catch (error: any) {
       console.error("Sign up error:", error);
@@ -174,12 +117,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     try {
       setIsLoading(true);
-      const { error } = await supabase.auth.signOut();
+      await authApi.logout();
 
-      if (error) {
-        throw error;
-      }
-
+      setStoredToken(null);
       setUser(null);
       setProfile(null);
       
@@ -189,6 +129,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Sign out error:", error);
+      setStoredToken(null);
+      setUser(null);
+      setProfile(null);
       toast({
         title: "Sign out failed",
         description: error.message || "Please try again.",
